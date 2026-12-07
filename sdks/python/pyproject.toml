@@ -8,6 +8,12 @@ version = "0.1.0"
 description = "Canonical AI agent session JSONL writer"
 requires-python = ">=3.9"
 license = "MIT"
+authors = [{ name = "Lakhyajit Changmai", email = "lakhya.support@gmail.com" }]
+
+[project.urls]
+Homepage = "https://lakhyach.github.io/chronotrace/"
+Repository = "https://github.com/lakhyach/chronotrace"
+Documentation = "https://github.com/lakhyach/chronotrace/tree/main/docs"
 
 [tool.setuptools]
 packages = ["chronotrace"]

@@ -1,17 +1,23 @@
 # First public release checklist
 
-Repository files improve the first impression; they cannot force a recommendation feed or search rank. Complete these steps after choosing the GitHub owner and publishing the repository:
+## Repository setup completed
 
-1. Confirm the GitHub repository name and owner; update project links, any future crates.io package metadata, and issue/discussion URLs before publishing.
-2. Set the repository description to: `A portable trace contract and SDKs for replayable AI agent runs.`
-3. Add topics such as `deterministic-replay`, `ai-agents`, `observability`, `trace-format`, `golang`, `python`, and `typescript`.
-4. Enable Issues and Discussions. Pin one issue for format feedback and one for adapter requests.
-5. Publish `v0.1.0` only after CI is green from a clean clone; attach CLI output and the trace protocol spec to release notes.
-6. Record a short terminal demo showing the Python or TypeScript SDK creating a trace that the Rust CLI reads. Show the exact commands and the current replay limitation.
-7. Open the ten scoped drafts in `GOOD_FIRST_ISSUES.md` as separate issues, then remove any that are no longer actionable.
-8. Invite review from maintainers of agent frameworks and tracing tools with a specific interoperability question. Avoid mass issue creation, unsolicited promotion, or requests for stars.
-9. Triage new issues and pull requests promptly. Close the loop with a reproduction, decision, and next step so first-time contributors know their work was read.
+- [x] Created `lakhyach/chronotrace` as a public MIT-licensed repository on `main`.
+- [x] Added an accurate description, ten focused topics, and the deployed project homepage.
+- [x] Enabled Issues and Discussions and prepared labels for the contributor issue drafts.
+- [x] Published the architecture, protocol profile, security policy, contributor guide, and project site.
+- [x] Added cross-platform Rust checks and Python, TypeScript, and Go SDK checks to GitHub Actions.
+
+## Release and community work
+
+- [ ] Confirm the latest `main` workflow completes successfully on Linux, Windows, macOS, and all SDK jobs.
+- [ ] Publish the `v0.1.0` source release after the full CI run is green. Include the compatibility profile and exact replay limitations in the release notes.
+- [ ] Record a short terminal demo showing a Python or TypeScript SDK writing a trace that the Rust CLI inspects.
+- [ ] Review the ten issue drafts in `GOOD_FIRST_ISSUES.md` and publish the ones that are still actionable.
+- [ ] Pin a format-feedback issue and an adapter-request Discussion after those posts exist.
+- [ ] Ask a small number of agent-framework and tracing maintainers for specific interoperability feedback; avoid mass promotion or requests for stars.
+- [ ] Triage new issues and pull requests promptly, with a reproduction, decision, and next step.
 
 ## Discovery limits
 
-Google Chrome Discover, GitHub search, and social feeds choose what to show using systems ChronoTrace does not control. A repository can improve its metadata, clarity, usefulness, and community responsiveness; nobody can guarantee top placement or viral growth.
+Google Chrome Discover, GitHub search, and social feeds choose what to show using systems ChronoTrace does not control. Good metadata, a clear demo, accurate claims, useful issues, reliable releases, and responsive review make the project easier to evaluate. They cannot guarantee top placement or viral growth.
