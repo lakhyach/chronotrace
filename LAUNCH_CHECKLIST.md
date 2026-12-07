@@ -7,16 +7,22 @@
 - [x] Enabled Issues and Discussions and prepared labels for the contributor issue drafts.
 - [x] Published the architecture, protocol profile, security policy, contributor guide, and project site.
 - [x] Added cross-platform Rust checks and Python, TypeScript, and Go SDK checks to GitHub Actions.
+- [x] Added a repository social preview and custom SVG favicon.
+- [x] Rebuilt the project homepage around an integration flow, searchable directory, category filters, contributor CTA, and responsive footer.
 
 ## Release and community work
 
-- [ ] Confirm the latest `main` workflow completes successfully on Linux, Windows, macOS, and all SDK jobs.
-- [ ] Publish the `v0.1.0` source release after the full CI run is green. Include the compatibility profile and exact replay limitations in the release notes.
+- [x] Published the `v0.1.0` source release with the compatibility profile and replay limitations in its release notes: <https://github.com/lakhyach/chronotrace/releases/tag/v0.1.0>.
+- [ ] Confirm the latest `main` workflow completes successfully on Linux, Windows, macOS, and all SDK jobs. The prior docs-only site run passed Linux, Windows, Python, TypeScript, and Go; its macOS job was cancelled while queued. The preceding code commit passed the full matrix. Recheck the workflow triggered by this homepage update.
 - [ ] Record a short terminal demo showing a Python or TypeScript SDK writing a trace that the Rust CLI inspects.
 - [ ] Review the ten issue drafts in `GOOD_FIRST_ISSUES.md` and publish the ones that are still actionable.
 - [ ] Pin a format-feedback issue and an adapter-request Discussion after those posts exist.
 - [ ] Ask a small number of agent-framework and tracing maintainers for specific interoperability feedback; avoid mass promotion or requests for stars.
 - [ ] Triage new issues and pull requests promptly, with a reproduction, decision, and next step.
+
+## Scope boundary
+
+The initial request described a deterministic replay debugger with binary storage, lock-free capture, and FFI/gRPC SDK bindings. The published v0.1 release is intentionally a smaller JSON/JSONL interoperability foundation: it does not re-execute application code, claim zero overhead, or implement binary traces, lock-free capture, or FFI/gRPC. The homepage and README now state this boundary directly. The gap is a roadmap decision, not completed v0.1 functionality.
 
 ## Discovery limits
 

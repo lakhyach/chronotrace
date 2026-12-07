@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="ChronoTrace">
+  <rect width="48" height="48" rx="10" fill="#090b0a"/>
+  <circle cx="24" cy="24" r="16" fill="none" stroke="#00df70" stroke-width="3" stroke-dasharray="84 18" transform="rotate(-40 24 24)"/>
+  <path d="M24 13v11l8 5" fill="none" stroke="#f2f5f2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="24" cy="24" r="2.5" fill="#00df70"/>
+</svg>

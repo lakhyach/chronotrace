@@ -2,6 +2,11 @@
 
 Notable changes are documented here for each release.
 
+## [Unreleased]
+
+- Rebuilt the project homepage as a responsive integration directory with category filters, search, an architecture flow, contributor paths, updated metadata, and a custom ChronoTrace favicon.
+- Added an explicit audit of the original v0.1 requirements and the capabilities deferred beyond the interoperability foundation.
+
 ## [0.1.0] - 2026-12-08
 
 Initial public foundation:

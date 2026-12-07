@@ -82,13 +82,21 @@ The event model is an ordered JSON array or JSON Lines stream. Events have a str
 - [ ] Checkpoint verification and large-trace index support
 - [ ] Real workload benchmarks before any performance claim
 
+## v0.1 scope
+
+The original ChronoTrace concept included deterministic application replay, binary traces, lock-free event capture, and language bindings over FFI or gRPC. Those capabilities are not in this release. v0.1 is an interoperability foundation: bounded JSON/JSONL reading, validation, ordered event navigation, prefix cursor forks, a compile-time Rust adapter trait, and Python, TypeScript, and Go JSONL writers. The benchmark is a reproducible smoke baseline, not evidence of zero overhead. See [the architecture and trade-offs](ARCHITECTURE.md) before treating the project as a production replay debugger.
+
 ## Contributing
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md). Add source-specific parsing as an adapter crate under `plugins/`; keep normalization and privacy rules documented and tested.
 
+See the [v0.1 request audit](docs/REQUIREMENTS_AUDIT.md) for implemented capabilities and the original debugger features that remain deferred.
+
 ## Discovery
 
 No repository can control Chrome Discover, GitHub search, or social-feed ranking. A clear README, working examples, accurate standards claims, useful issues, reliable releases, and responsive review make a project easier to evaluate and contribute to; top placement and viral growth cannot be guaranteed. See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+
+The [project homepage](https://lakhyach.github.io/chronotrace/) maps the working SDKs, reader, adapter contract, format profile, and planned imports. Planned cards describe roadmap items, not available integrations.
 
 ## License
 
