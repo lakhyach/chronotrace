@@ -1,0 +1,17 @@
+[package]
+name = "chronotrace-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Rust reader and replay primitives for agent session traces"
+
+[dependencies]
+serde_json = "1.0"
+
+[[bin]]
+name = "chronotrace"
+path = "src/bin/chronotrace.rs"
+
+[[bench]]
+name = "trace_read"
+harness = false

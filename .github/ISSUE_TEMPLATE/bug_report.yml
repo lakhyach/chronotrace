@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible defect
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Include expected and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: Minimal code or CLI commands
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ChronoTrace version and OS
+    validations:
+      required: true
