@@ -2,6 +2,8 @@
 
 **Inspect and exchange AI-agent session traces without inventing another trace format.** ChronoTrace is a Rust CLI and a small set of Python, TypeScript, and Go writers built around the canonical event envelope used by GitHub's draft Unified Agent Session Specification (UAS).
 
+[Project site](https://lakhyach.github.io/chronotrace/) · [GitHub repository](https://github.com/lakhyach/chronotrace)
+
 > Early project: ChronoTrace validates the `{type, data}` event envelope and the UAS v1 unified-session header. It does not claim conformance to a UAS conformance class and does not re-execute application code.
 
 ## Why this exists
