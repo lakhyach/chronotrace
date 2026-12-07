@@ -11,3 +11,14 @@ Initial public foundation:
 - CLI demo, validate, inspect, ordered playback, and terminal navigation commands.
 - Python, TypeScript, and Go JSONL event writers.
 - Example Rust source adapter and contributor, compatibility, and architecture documentation.
+
+### Run from source
+
+Requires Rust and Cargo:
+
+```sh
+cargo run -p chronotrace-core --bin chronotrace -- demo agent.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- inspect agent.jsonl
+```
+
+This is a source release; it does not attach prebuilt binaries. The reader validates and inspects recorded events. It does not re-execute application code, claim full UAS conformance, or make a zero-overhead guarantee.
