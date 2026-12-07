@@ -1,102 +1,148 @@
 # ChronoTrace
 
-**Inspect and exchange AI-agent session traces without inventing another trace format.** ChronoTrace is a Rust CLI and a small set of Python, TypeScript, and Go writers built around the canonical event envelope used by GitHub's draft Unified Agent Session Specification (UAS).
+**Read and exchange AI-agent session traces without inventing another trace format.** ChronoTrace is an early open-source interoperability toolkit: a bounded Rust reader and CLI, Python/TypeScript/Go JSONL writers, and a small adapter contract for mapping native records into a portable event envelope.
 
-[Project site](https://lakhyach.github.io/chronotrace/) · [GitHub repository](https://github.com/lakhyach/chronotrace)
+[Project homepage](https://lakhyach.github.io/chronotrace/) · [Source repository](https://github.com/lakhyach/chronotrace) · [Contributing guide](CONTRIBUTING.md) · [Good first issue drafts](GOOD_FIRST_ISSUES.md)
 
 [![CI](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> Early project: ChronoTrace validates the `{type, data}` event envelope and the UAS v1 unified-session header. It does not claim conformance to a UAS conformance class and does not re-execute application code.
+> **Scope:** v0.1.0 validates the `{type, data}` event envelope and a bounded subset of the draft UAS v1 header. It does not claim a UAS conformance class, replay application code, capture live nondeterminism, or provide binary traces.
+
+<video controls width="100%" poster="docs/assets/social-preview.png" preload="metadata">
+  <source src="docs/media/chronotrace-homepage-walkthrough.mp4" type="video/mp4">
+  Your browser does not support embedded video. [Open the MP4 walkthrough](docs/media/chronotrace-homepage-walkthrough.mp4).
+</video>
+
+[View the social preview image](docs/assets/social-preview.png)
 
 ## Why this exists
 
-Agent teams already emit traces in many native formats. Building another private format adds another conversion boundary. ChronoTrace focuses on reading and validating canonical session events, with adapters that can retain native IDs and extension fields so tools can exchange useful trace data.
+Agent tools produce session data in different shapes. A private trace format creates one more boundary to maintain, while a source importer that silently drops IDs or fabricates timestamps can make a trace misleading. ChronoTrace keeps the first release deliberately inspectable: preserve source fields, write ordered events, validate a declared envelope, and navigate recorded data.
 
-The UAS document is a GitHub Agentic Workflows draft, not a W3C standard. ChronoTrace consumes its canonical representation and header contract; it does not implement the full engine parser, accounting, merger, and rendering requirements in that specification.
+The upstream Unified Agent Session Specification is a GitHub Agentic Workflows draft. ChronoTrace uses its canonical event shape and checks a limited header contract; it is not a full implementation of the specification’s parser, accounting, merger, or rendering requirements. Read the [compatibility profile](docs/PROTOCOL.md) before depending on a particular field.
 
 ## Quickstart in 60 seconds
 
-Requires stable Rust and Cargo.
+Requires stable Rust and Cargo. From a fresh clone:
 
 ```sh
+git clone https://github.com/lakhyach/chronotrace.git
+cd chronotrace
 cargo run -p chronotrace-core --bin chronotrace -- demo agent.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- validate agent.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- inspect agent.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 ```
 
-`play` is a line-oriented terminal navigator: `n` next, `p` previous, `f` fork the consumed prefix, `q` quit. `replay` walks recorded events in order; it does not run application code.
+`play` is a line-oriented terminal navigator: `n` next, `p` previous, `f` fork the consumed prefix, `q` quit. `replay` walks recorded events in order; it does not execute application code or rewind external systems.
+
+## What works today
+
+- Rust reader with bounded JSON/JSONL input, envelope checks, and an explicit UAS v1 header check.
+- CLI commands for sample creation, validation, inspection, ordered playback, cursor stepping, and prefix forks.
+- Python, TypeScript, and Go writers that emit JSON Lines events and preserve caller-supplied event data.
+- A Rust `TraceAdapter` contract and a reference role/content JSONL adapter.
+- A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
+- Cross-language examples and CI checks for the Rust workspace and SDKs.
+
+The homepage diagram distinguishes available SDKs and outputs from proposed source imports. Claude, Codex, Gemini, and OpenAI cards are roadmap ideas; they are not installed integrations.
 
 ## SDK examples
 
-Python (create and activate a virtual environment first):
+### Python
+
+Create a virtual environment, install the local package, then run its example:
 
 ```sh
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
 python -m pip install -e sdks/python
 python examples/python/main.py
 cargo run -p chronotrace-core --bin chronotrace -- inspect agent.jsonl
 ```
 
-On Windows, use `.venv\Scripts\python` instead of `python` when running these commands; on macOS/Linux, use `.venv/bin/python`.
-
-TypeScript:
+### TypeScript
 
 ```sh
 cd sdks/typescript
-npm install
+npm ci
 npm run build
 npm run example
 cd ../..
 cargo run -p chronotrace-core --bin chronotrace -- inspect sdks/typescript/agent.jsonl
 ```
 
-The SDKs preserve the source event data and do not fabricate timestamps or identifiers. Review traces before sharing; they may contain prompts, responses, tool arguments, and private data.
+### Go
+
+```sh
+cd sdks/go
+go test -race ./...
+go run ./examples/basic
+cd ../..
+cargo run -p chronotrace-core --bin chronotrace -- inspect sdks/go/agent.jsonl
+```
+
+SDKs preserve source event data and do not invent timestamps or identifiers. Review traces before sharing: prompts, responses, tool arguments, and metadata can contain private information.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Native[Native engine logs] --> Adapter[TraceAdapter plugin]
-  Adapter --> Canonical[UAS canonical events]
+  Native[Native agent/session records] --> Plugin[TraceAdapter plugin]
+  Plugin --> Canonical[Canonical JSONL events]
   Python[Python writer] --> Canonical
   TypeScript[TypeScript writer] --> Canonical
   Go[Go writer] --> Canonical
-  Canonical --> Reader[Rust bounded reader]
-  Reader --> CLI[validate / inspect / play]
-  Reader --> Cursor[step / fork cursor]
+  Canonical --> Reader[Bounded Rust reader]
+  Reader --> CLI[validate · inspect · play]
+  Reader --> Cursor[step · fork prefix]
+  Browser[Local browser playground] -. separate demo implementation .-> Preview[validate · step · fork]
 ```
 
-The event model is an ordered JSON array or JSON Lines stream. Events have a string `type` and object `data`; optional native fields remain intact. Unified files begin with a collector-owned `session.format` v1 header. See [the compatibility profile](docs/PROTOCOL.md) and the [upstream UAS draft](https://github.github.com/gh-aw/specs/unified-agent-session-specification/).
+Events are ordered JSON objects with a string `type` and object `data`; optional source fields are retained. Unified files may begin with a collector-owned `session.format` version 1 header. See [the protocol profile](docs/PROTOCOL.md), [architecture and trade-offs](ARCHITECTURE.md), and [the request audit](docs/REQUIREMENTS_AUDIT.md).
 
-## Project status
+## Repository map
 
-- [x] Rust core with bounded JSON/JSONL parsing and envelope validation
-- [x] UAS v1 unified-session header check and canonical array/JSONL input
-- [x] Cross-language Python, TypeScript, and Go event writers
-- [x] Example role/content JSONL adapter using a strict Rust trait
-- [x] CLI validation, inspection, ordered playback, terminal stepping, and prefix forks
-- [x] Cross-language SDK examples read by the Rust CLI in CI
-- [ ] UAS requirement-mapped conformance reports for a declared reader scope
-- [ ] Import adapters for Claude, Codex, Gemini, and OpenAI event streams
-- [ ] Trace diffing with evidence-preserving redaction
-- [ ] Checkpoint verification and large-trace index support
-- [ ] Real workload benchmarks before any performance claim
-
-## v0.1 scope
-
-The original ChronoTrace concept included deterministic application replay, binary traces, lock-free event capture, and language bindings over FFI or gRPC. Those capabilities are not in this release. v0.1 is an interoperability foundation: bounded JSON/JSONL reading, validation, ordered event navigation, prefix cursor forks, a compile-time Rust adapter trait, and Python, TypeScript, and Go JSONL writers. The benchmark is a reproducible smoke baseline, not evidence of zero overhead. See [the architecture and trade-offs](ARCHITECTURE.md) before treating the project as a production replay debugger.
+- `core/` — Rust data model, bounded reader, cursor, adapter trait, CLI, and tests.
+- `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples.
+- `plugins/` — reference source adapter.
+- `docs/` — homepage, protocol profile, ADRs, and requirements audit.
+- `benchmarks/` — reproducible smoke baseline; not evidence of “zero overhead.”
+- `.github/` — CI and contributor templates.
 
 ## Contributing
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), [ARCHITECTURE.md](ARCHITECTURE.md), and [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md). Add source-specific parsing as an adapter crate under `plugins/`; keep normalization and privacy rules documented and tested.
+We welcome focused improvements to parser behavior, fixture quality, SDK parity, documentation, and accessibility. Start with [CONTRIBUTING.md](CONTRIBUTING.md), then choose a scoped entry from [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md). When proposing an importer, include sanitized fixtures, source/version notes, mapping decisions, and a list of fields that remain untouched or unsupported.
 
-See the [v0.1 request audit](docs/REQUIREMENTS_AUDIT.md) for implemented capabilities and the original debugger features that remain deferred.
+The preferred local checks are:
 
-## Discovery
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+(cd sdks/go && go test -race ./...)
+python -m unittest discover -s sdks/python/tests
+(cd sdks/typescript && npm ci && npm run build && npm run example)
+```
 
-No repository can control Chrome Discover, GitHub search, or social-feed ranking. A clear README, working examples, accurate standards claims, useful issues, reliable releases, and responsive review make a project easier to evaluate and contribute to; top placement and viral growth cannot be guaranteed. See [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md).
+## Project status and roadmap
 
-The [project homepage](https://lakhyach.github.io/chronotrace/) maps the working SDKs, reader, adapter contract, format profile, and planned imports. Planned cards describe roadmap items, not available integrations.
+- [x] Rust reader, validation, inspection, playback, stepping, and prefix fork.
+- [x] Python, TypeScript, and Go JSONL writers.
+- [x] Reference adapter and scoped UAS v1 header check.
+- [x] CI examples that feed SDK output into the Rust CLI.
+- [ ] Requirement-mapped compatibility and conformance reports for a stated scope.
+- [ ] Versioned source import adapters for agent session formats.
+- [ ] Trace diffing and evidence-preserving redaction.
+- [ ] Checkpoint verification and indexed access for large traces.
+- [ ] Workload benchmarks before any performance claims.
+
+The original concept proposed deterministic application replay, binary traces, lock-free capture, native FFI/gRPC, and a general-purpose time-travel debugger. Those are future research areas, not v0.1 features. The current code does not promise zero overhead or deterministic execution replay.
+
+## Discovery and community
+
+No repository can control Chrome Discover, GitHub search, or social-feed ranking. Good documentation, a reliable release, useful examples, honest claims, and responsive contribution review make the project easier to evaluate; ranking and viral growth cannot be guaranteed. See the [launch checklist](LAUNCH_CHECKLIST.md) for practical outreach steps.
 
 ## License
 
