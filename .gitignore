@@ -11,3 +11,6 @@ __pycache__/
 *.test
 /agent.jsonl
 /sdks/typescript/agent.jsonl
+/.playwright-mcp/
+/chronotrace-page.png
+/chronotrace-mobile.png

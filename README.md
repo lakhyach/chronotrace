@@ -4,6 +4,8 @@
 
 [Project site](https://lakhyach.github.io/chronotrace/) · [GitHub repository](https://github.com/lakhyach/chronotrace)
 
+[![CI](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 > Early project: ChronoTrace validates the `{type, data}` event envelope and the UAS v1 unified-session header. It does not claim conformance to a UAS conformance class and does not re-execute application code.
 
 ## Why this exists
