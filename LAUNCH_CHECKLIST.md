@@ -25,7 +25,7 @@ CI snapshot checked 2026-12-09. The workflow pins the macOS leg to `macos-15`. T
 - [x] Recheck the issue set against `main` and publish four scoped issues with the configured labels.
 - [x] Publish and pin [the adapter-import feedback Discussion](https://github.com/lakhyach/chronotrace/discussions/5); it asks for concrete source formats, required fields, public/sanitized fixtures, and partial-record behavior without claiming the importer exists.
 - [ ] Pin a format-feedback issue after discussion identifies a concrete interoperability need.
-- [ ] Add a short maintainer note to the Discussions welcome category with scope, response expectations, and how to share sanitized traces.
+- [x] Add a maintainer scope/response note to the pinned [General discussion](https://github.com/lakhyach/chronotrace/discussions/5), including the request for synthetic or sanitized examples.
 - [ ] Review first-time issues and pull requests promptly; respond with a reproduction request, a decision, or a concrete next step.
 - [ ] Ask a small number of relevant agent-framework and tracing maintainers for specific interoperability feedback after preparing the reproducible demo. Do not mass-message or ask for stars.
 

@@ -20,7 +20,7 @@ No approved social posts or house-style samples were found in the repository. Tr
 
 ## Channel order
 
-1. **GitHub repository and Discussions:** the durable home for docs, focused issue reports, adapter requests, and contribution review. Four verified issues are live now; maintain the issue list and answer with concrete next steps. Ask for format feedback, never engagement metrics.
+1. **GitHub repository and Discussions:** the durable home for docs, focused issue reports, adapter requests, and contribution review. Four verified issues are live, and the pinned [trace-source feedback discussion](https://github.com/lakhyach/chronotrace/discussions/5) asks for concrete source/field requirements and sanitized fixtures. Maintain the issue list and answer with concrete next steps. Ask for format feedback, never engagement metrics.
 2. **Personal technical writing:** publish a walkthrough that shows one synthetic trace created by an SDK and inspected by the Rust CLI. Include the input, output, limits, and a link to the exact release/commit. This is the strongest reusable asset for search and community sharing.
 3. **Existing professional network:** share the walkthrough on the maintainer's own account only where they already take part. Tailor the context to the audience and answer follow-up questions.
 4. **Hacker News:** only submit when the work is independently interesting to that audience and the author can participate. Follow the [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html); do not ask for votes or comments. The author must write the submission and comments personally. This document intentionally does not provide generated HN post copy.
