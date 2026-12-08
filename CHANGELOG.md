@@ -6,6 +6,8 @@ Notable changes are documented here for each release.
 
 - Rebuilt the project homepage as a responsive integration directory with category filters, search, an architecture flow, contributor paths, updated metadata, and a custom ChronoTrace favicon.
 - Added an explicit audit of the original v0.1 requirements and the capabilities deferred beyond the interoperability foundation.
+- Updated canonical and social metadata, replaced the overstated replay preview, and published an evidence-based note about the limits of the local capture benchmark.
+- Made Python capture close fail fast when called inside its own wrapped operation; added regression coverage and ignored editable-install metadata.
 
 ## [0.1.0] - 2026-12-08
 

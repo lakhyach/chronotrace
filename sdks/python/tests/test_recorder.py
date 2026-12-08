@@ -175,6 +175,17 @@ class CaptureWriterTests(unittest.TestCase):
             with capture.operation("too-late"):
                 pass
 
+    def test_close_inside_wrapped_operation_fails_fast_without_deadlock(self):
+        output = io.BytesIO()
+        capture = CaptureWriter(
+            output, capture_id="capture-reentrant-close", source="close-test", queue_capacity=8
+        )
+        with self.assertRaisesRegex(RuntimeError, "inside a wrapped operation"):
+            with capture.operation("self-closing"):
+                capture.close()
+        stats = capture.close()
+        self.assertEqual(stats.unmatched_operations, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

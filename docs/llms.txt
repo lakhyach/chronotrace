@@ -1,0 +1,22 @@
+# ChronoTrace
+
+> ChronoTrace is an early open-source interoperability toolkit for reading, validating, and exchanging AI-agent session traces as JSON Lines.
+
+ChronoTrace v0.1.0 provides a bounded Rust reader and CLI, plus Python, TypeScript, and Go JSONL writers. The browser playground validates, steps through, and forks recorded event prefixes locally.
+
+The project does not replay application code, capture arbitrary live nondeterminism, provide binary traces, or claim zero overhead. Its Rust and Python capture prototypes are experimental, explicit-boundary, metadata-only tools. Planned source imports are labeled as planned.
+
+## Project resources
+
+- [Homepage](https://lakhyach.github.io/chronotrace/)
+- [Source repository](https://github.com/lakhyach/chronotrace)
+- [README](https://github.com/lakhyach/chronotrace/blob/main/README.md)
+- [Protocol profile](https://github.com/lakhyach/chronotrace/blob/main/docs/PROTOCOL.md)
+- [Capture contract](https://github.com/lakhyach/chronotrace/blob/main/docs/CAPTURE_CONTRACT.md)
+- [Runtime roadmap](https://github.com/lakhyach/chronotrace/blob/main/docs/ROADMAP.md)
+- [Capture benchmark method and limitations](https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html)
+- [Contributing guide](https://github.com/lakhyach/chronotrace/blob/main/CONTRIBUTING.md)
+
+## Technical notes
+
+- [Why the local capture benchmark does not establish overhead](https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html)

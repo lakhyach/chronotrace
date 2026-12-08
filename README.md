@@ -2,7 +2,7 @@
 
 **Read and exchange AI-agent session traces without inventing another trace format.** ChronoTrace is an early open-source interoperability toolkit: a bounded Rust reader and CLI, Python/TypeScript/Go JSONL writers, and a small adapter contract for mapping native records into a portable event envelope.
 
-[Project homepage](https://lakhyach.github.io/chronotrace/) · [Source repository](https://github.com/lakhyach/chronotrace) · [Contributing guide](CONTRIBUTING.md) · [Good first issue drafts](GOOD_FIRST_ISSUES.md)
+[Project homepage](https://lakhyach.github.io/chronotrace/) · [Source repository](https://github.com/lakhyach/chronotrace) · [Engineering note: benchmark limits](https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html) · [Contributing guide](CONTRIBUTING.md) · [Good first issue drafts](GOOD_FIRST_ISSUES.md)
 
 [![CI](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 

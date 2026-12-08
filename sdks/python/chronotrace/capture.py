@@ -7,6 +7,7 @@ import threading
 import time
 import warnings
 from contextlib import asynccontextmanager, contextmanager
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
 from pathlib import Path
 from typing import AsyncIterator, BinaryIO, Iterator, Optional, Union
@@ -72,6 +73,9 @@ class CaptureWriter:
         self._close_lock = threading.Lock()
         self._next_operation = 1
         self._active_operations = 0
+        self._operation_depth: ContextVar[int] = ContextVar(
+            f"chronotrace_operation_depth_{id(self)}", default=0
+        )
         self._dropped_events = 0
         self._sequence = 0
         self._events_written = 0
@@ -104,7 +108,7 @@ class CaptureWriter:
     @contextmanager
     def operation(self, name: str) -> Iterator[None]:
         """Explicitly wrap a synchronous operation; its result and exception are untouched."""
-        operation_id = self._begin_operation(name)
+        operation_id, depth_token = self._begin_operation(name)
         started_ns = time.perf_counter_ns()
         try:
             yield
@@ -114,12 +118,12 @@ class CaptureWriter:
         else:
             self._enqueue_terminal(operation_id, started_ns, failed=False)
         finally:
-            self._finish_operation()
+            self._finish_operation(depth_token)
 
     @asynccontextmanager
     async def async_operation(self, name: str) -> AsyncIterator[None]:
         """Explicitly wrap an async operation without blocking its event loop on sink I/O."""
-        operation_id = self._begin_operation(name)
+        operation_id, depth_token = self._begin_operation(name)
         started_ns = time.perf_counter_ns()
         try:
             yield
@@ -129,10 +133,12 @@ class CaptureWriter:
         else:
             self._enqueue_terminal(operation_id, started_ns, failed=False)
         finally:
-            self._finish_operation()
+            self._finish_operation(depth_token)
 
     def close(self) -> CaptureStats:
         """Stop accepting operations, drain the bounded queue, and flush the JSONL sink."""
+        if self._operation_depth.get() > 0:
+            raise CaptureClosedError("cannot close capture from inside a wrapped operation")
         with self._close_lock:
             should_send_close = False
             with self._condition:
@@ -171,22 +177,27 @@ class CaptureWriter:
             )
         return False
 
-    def _begin_operation(self, name: str) -> str:
+    def _begin_operation(self, name: str) -> tuple[str, Token[int]]:
+        if not name.strip():
+            name = "unnamed-operation"
+        else:
+            try:
+                if len(name.encode("utf-8")) > MAX_LABEL_BYTES:
+                    name = "operation-label-omitted"
+            except UnicodeEncodeError:
+                name = "operation-label-omitted"
         with self._condition:
             if self._closing:
                 raise CaptureClosedError("capture session is closing")
             self._active_operations += 1
             operation_id = f"op-{self._next_operation}"
             self._next_operation += 1
-        if not name.strip():
-            name = "unnamed-operation"
-        elif len(name.encode("utf-8")) > MAX_LABEL_BYTES:
-            name = "operation-label-omitted"
+        depth_token = self._operation_depth.set(self._operation_depth.get() + 1)
         self._enqueue(
             "chronotrace.operation.started",
             {"operation_id": operation_id, "operation": name},
         )
-        return operation_id
+        return operation_id, depth_token
 
     def _enqueue_terminal(self, operation_id: str, started_ns: int, *, failed: bool) -> None:
         event_type = (
@@ -200,7 +211,8 @@ class CaptureWriter:
             data["error"] = {"kind": "application_error"}
         self._enqueue(event_type, data)
 
-    def _finish_operation(self) -> None:
+    def _finish_operation(self, depth_token: Token[int]) -> None:
+        self._operation_depth.reset(depth_token)
         with self._condition:
             self._active_operations -= 1
             self._condition.notify_all()
