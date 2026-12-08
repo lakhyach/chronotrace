@@ -14,6 +14,8 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 **Prototype implemented:** the Rust [capture module](../core/src/capture.rs) records explicit operation boundaries with metadata-only events, a bounded queue, and visible truncation on overflow. The [capture contract](CAPTURE_CONTRACT.md) specifies the envelope, ordering, clocks, privacy defaults, and loss behavior. [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md) remains proposed pending broader workload and durability evidence.
 
+The CI gate now exercises the full local path on Linux, Windows, and macOS: generate a trace with the capture example, validate it, then inspect it with the Rust CLI. This verifies the prototype's supported path on those runners; it does not establish production capture performance or arbitrary application replay.
+
 - Keep payloads excluded until field allowlists and redaction controls are designed for the first real integration.
 - Review and accept or revise the queue/durability proposal after representative workload measurements; the current default capacity is only a prototype setting.
 - The Rust example and maintained Python SDK now exercise one real, explicit, opt-in loopback HTTP boundary with payloads omitted. The Python SDK has sync `close()` and async `aclose()` lifecycle paths; neither automatically hooks I/O. Keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.

@@ -2,7 +2,7 @@
 
 **Read and exchange AI-agent session traces without inventing another trace format.** ChronoTrace is an early open-source interoperability toolkit: a bounded Rust reader and CLI, Python/TypeScript/Go JSONL writers, and a small adapter contract for mapping native records into a portable event envelope.
 
-[Project homepage](https://lakhyach.github.io/chronotrace/) · [Source repository](https://github.com/lakhyach/chronotrace) · [Engineering note: benchmark limits](https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html) · [Contributing guide](CONTRIBUTING.md) · [Good first issue drafts](GOOD_FIRST_ISSUES.md)
+[Project homepage](https://lakhyach.github.io/chronotrace/) · [Source repository](https://github.com/lakhyach/chronotrace) · [Engineering note: benchmark limits](https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html) · [Contributing guide](CONTRIBUTING.md) · [Good first issue drafts](GOOD_FIRST_ISSUES.md) · [Trace format feedback](https://github.com/lakhyach/chronotrace/discussions/5)
 
 [![CI](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lakhyach/chronotrace/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -49,7 +49,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - An experimental Python boundary replay fixture API. `ReplayRecorder` and `ReplaySession` substitute allowlisted scalar tool/function responses in a complete local fixture; integration tests deny the example's live lookup and standard-library HTTP fallback during replay. This does not sandbox unrelated application I/O or replay provider calls or whole applications.
 - A maintained synthetic inventory-agent workflow and a five-pair live-provider benchmark comparing capture off/on. Every captured sample was complete with no drops; the [report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md) explains why this is still not production workload evidence.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
-- Cross-language examples and CI checks for the Rust workspace and SDKs.
+- Cross-language examples and CI checks for the Rust workspace and SDKs. Rust CI on Linux, Windows, and macOS also runs the capture example, validates its trace, and inspects it through the CLI.
 
 The homepage distinguishes the available-on-main OpenAI Agents SDK processor from proposed native source imports. Claude, Codex, Gemini, and OpenAI trace-file imports remain roadmap ideas; they are not implemented.
 
