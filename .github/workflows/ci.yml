@@ -10,7 +10,7 @@ jobs:
   rust:
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -62,4 +62,3 @@ jobs:
       - run: npm run example
         working-directory: sdks/typescript
       - run: cargo run -p chronotrace-core --bin chronotrace -- inspect sdks/typescript/agent.jsonl
-
