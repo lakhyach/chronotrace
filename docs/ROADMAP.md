@@ -24,7 +24,8 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 **Synthetic baseline complete:** [method and results](../benchmarks/results/capture-overhead-2026-12-08.md) compare the uninstrumented operation, synchronous JSONL, and several bounded-queue capacities. This validates the harness and confirms non-zero overhead, but it is not a real application workload and does not justify the default queue size.
 
-- Benchmark the maintained Python SDK's same explicit HTTP operation uninstrumented, with synchronous JSONL, and with bounded capture.
+- **Local workflow baseline complete:** the maintained Python SDK's explicit loopback HTTP operation is measured uninstrumented, with synchronous JSONL, and with bounded capture. The [method and results](../benchmarks/results/python-http-capture-2026-12-08.md) include latency percentiles, throughput, output bytes, drop counts, and a separate Python allocation profile. This is a local fixture, not a representative workload.
+- Expand to a representative application workload before tuning queue capacity or publishing general performance claims.
 - Expand representative small, large, concurrent, and failure-heavy cases; record throughput, latency percentiles, allocations, peak memory, bytes written, and dropped-event behavior.
 - Introduce a bounded queue first. Choose a lock-free ring only if the measured contention and ownership model justify its extra complexity.
 

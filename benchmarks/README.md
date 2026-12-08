@@ -19,3 +19,14 @@ cargo bench -p chronotrace-core --bench capture_overhead -- --iterations 2000 --
 The harness compares the same deterministic CPU operation in four scenarios: small serial input, larger serial input, failure-heavy serial input, and four concurrent producers. Modes are uninstrumented, synchronous buffered JSONL, and the asynchronous bounded recorder at each requested capacity. It reports per-operation p50/p99 latency, operations per second, output bytes, dropped events, failures, and a correctness checksum. Each emitted trace is parsed, checked for consistent close/loss markers and event counts where complete, then removed from the system temporary directory.
 
 Run at least three samples on an otherwise idle machine. Save the complete stdout, exact command, `rustc --version`, OS/kernel, CPU model, and available processor count with any comparison. Do not compare results from different machines as if they were controlled experiments. The measured workload includes wrapper and JSONL write costs but not recorder construction; it does not model network latency, async runtimes, payload serialization, allocation counts, or durable `fsync`. Queue overflow can make a mode appear faster by dropping work, so always consider the `dropped` column before interpreting throughput. These numbers are not a zero-overhead or production performance claim.
+
+## Python loopback HTTP capture comparison
+
+The Python harness runs the same successful loopback HTTP request without capture, with synchronous JSONL records, and with `CaptureWriter`'s bounded queue. It uses only the Python standard library plus the local ChronoTrace SDK. Run it from the repository root after installing the editable package:
+
+```sh
+python -m pip install -e sdks/python
+python benchmarks/python_capture.py --iterations 500 --samples 5 --queue-capacity 8192 --memory-iterations 100 --output benchmarks/results/python-http-capture-YYYY-MM-DD.json
+```
+
+The command prints a machine-readable JSON report and writes the same report to `--output`. It includes per-operation p50/p95/p99 latency, end-to-end throughput including queue drain/flush, serialized bytes, event/drop counts, and a separate untimed `tracemalloc` peak pass. Constructor setup is outside timed intervals. Use the results at [python-http-capture-2026-12-08.md](results/python-http-capture-2026-12-08.md) alongside the raw samples. This loopback fixture is useful for comparing instrumentation overhead at a local boundary; it is not a representative application workload and does not justify general performance or queue-capacity claims. Keep the machine idle and run multiple rounds before comparing code changes.
