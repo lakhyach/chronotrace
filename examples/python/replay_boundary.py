@@ -6,7 +6,7 @@ import argparse
 from pathlib import Path
 from typing import Callable
 
-from chronotrace import ReplayRecorder, ReplaySession
+from chronotrace import ReplayRecorder, ReplayRedactor, ReplaySession
 
 BOUNDARY = "inventory.lookup"
 ALLOWLIST = {
@@ -16,6 +16,13 @@ ALLOWLIST = {
     }
 }
 FIXED_TIME = "2030-01-02T03:04:05Z"
+
+
+def redact_fixture_value(
+    _boundary: str, _side: str, field: str, value: object
+) -> object:
+    """Mask the example SKU in the fixture; this is not general secret detection."""
+    return "[redacted]" if field == "sku" else value
 
 
 def lookup_inventory(sku: str) -> dict[str, int]:
@@ -42,8 +49,8 @@ def main() -> None:
     args = parser.parse_args()
     path = Path(args.trace)
 
-    request = {"sku": "CT-42"}
-    with ReplayRecorder(path, allowlist=ALLOWLIST) as recorder:
+    redactor: ReplayRedactor = redact_fixture_value
+    with ReplayRecorder(path, allowlist=ALLOWLIST, redactor=redactor) as recorder:
         def record_lookup(sku: str) -> dict[str, int]:
             response = lookup_inventory(sku)
             recorder.record(BOUNDARY, {"sku": sku}, response)
@@ -51,7 +58,7 @@ def main() -> None:
 
         recorded_output = inventory_workflow(record_lookup, lambda: FIXED_TIME)
 
-    session = ReplaySession.from_path(path, allowlist=ALLOWLIST)
+    session = ReplaySession.from_path(path, allowlist=ALLOWLIST, redactor=redactor)
     replayed = inventory_workflow(
         lambda sku: session.call(BOUNDARY, {"sku": sku}),
         lambda: FIXED_TIME,

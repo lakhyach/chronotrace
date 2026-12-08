@@ -6,7 +6,7 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO, Mapping, Sequence, Union
+from typing import BinaryIO, Callable, Literal, Mapping, Sequence, Union
 
 from . import MAX_EVENT_BYTES, TraceWriter
 
@@ -18,6 +18,7 @@ MAX_EXCHANGES = 100_000
 _STARTED = "chronotrace.replay.fixture.started"
 _EXCHANGE = "chronotrace.replay.exchange"
 _CLOSED = "chronotrace.replay.fixture.closed"
+ReplayRedactor = Callable[[str, Literal["request", "response"], str, object], object]
 
 
 class ReplayFixtureError(ValueError):
@@ -116,6 +117,25 @@ def _allowed_values(
     return projected
 
 
+def _redacted_values(
+    values: Mapping[str, object],
+    allowed: frozenset[str],
+    *,
+    boundary: str,
+    side: Literal["request", "response"],
+    redactor: ReplayRedactor | None,
+) -> dict[str, object]:
+    safe = _allowed_values(values, allowed, label=side)
+    if redactor is None:
+        return safe
+    try:
+        result = {name: redactor(boundary, side, name, value) for name, value in safe.items()}
+        return _allowed_values(result, allowed, label=f"redacted {side}")
+    except Exception:
+        # Never include exception text or values: either may contain captured data.
+        raise ReplayPrivacyError("redaction policy failed or returned an unsafe value") from None
+
+
 def _canonical(value: object) -> str:
     try:
         return json.dumps(
@@ -160,10 +180,15 @@ class ReplayRecorder:
         destination: Union[str, Path, BinaryIO],
         *,
         allowlist: Mapping[str, Mapping[str, Sequence[str]]],
+        redactor: ReplayRedactor | None = None,
     ) -> None:
         self._allowlist = _boundary_fields(allowlist)
+        if redactor is not None and not callable(redactor):
+            raise TypeError("redactor must be callable")
+        self._redactor = redactor
         self._writer = TraceWriter(destination, unified=False)
         self._closed = False
+        self._failed = False
         self._count = 0
         start_data = {"contract_version": 1}
         self._bytes_written = _frame_size(_STARTED, start_data)
@@ -179,6 +204,8 @@ class ReplayRecorder:
     ) -> None:
         if self._closed:
             raise ValueError("replay recorder is closed")
+        if self._failed:
+            raise ReplayFixtureError("replay recorder is unusable after a privacy failure")
         if not isinstance(boundary, str):
             raise ReplayPrivacyError("boundary must be a declared string name")
         if self._count >= MAX_EXCHANGES:
@@ -186,8 +213,17 @@ class ReplayRecorder:
         fields = self._allowlist.get(boundary)
         if fields is None:
             raise ReplayPrivacyError("boundary is not declared in the fixture allowlist")
-        safe_request = _allowed_values(request, fields.request, label="request")
-        safe_response = _allowed_values(response, fields.response, label="response")
+        try:
+            safe_request = _redacted_values(
+                request, fields.request, boundary=boundary, side="request", redactor=self._redactor
+            )
+            safe_response = _redacted_values(
+                response, fields.response, boundary=boundary, side="response", redactor=self._redactor
+            )
+        except (ReplayPrivacyError, ReplayFixtureError):
+            if self._redactor is not None:
+                self._failed = True
+            raise
         # Serialize once before writing so event-size and JSON errors occur at this boundary.
         _canonical({"request": safe_request, "response": safe_response})
         data = {
@@ -215,7 +251,7 @@ class ReplayRecorder:
             raise ValueError("complete must be a boolean")
         data = {
             "contract_version": 1,
-            "complete": complete,
+            "complete": complete and not self._failed,
             "exchange_count": self._count,
         }
         if self._bytes_written + _frame_size(_CLOSED, data) > MAX_FIXTURE_BYTES:
@@ -238,9 +274,11 @@ class ReplaySession:
         self,
         exchanges: list[tuple[str, dict[str, object], dict[str, object]]],
         allowlist: dict[str, _BoundaryFields],
+        redactor: ReplayRedactor | None = None,
     ) -> None:
         self._exchanges = exchanges
         self._allowlist = allowlist
+        self._redactor = redactor
         self._cursor = 0
 
     @classmethod
@@ -249,11 +287,12 @@ class ReplaySession:
         source: Union[str, Path],
         *,
         allowlist: Mapping[str, Mapping[str, Sequence[str]]],
+        redactor: ReplayRedactor | None = None,
     ) -> "ReplaySession":
         path = Path(source)
         if path.stat().st_size > MAX_FIXTURE_BYTES:
             raise ReplayFixtureError(f"fixture exceeds {MAX_FIXTURE_BYTES} bytes")
-        return cls.from_bytes(path.read_bytes(), allowlist=allowlist)
+        return cls.from_bytes(path.read_bytes(), allowlist=allowlist, redactor=redactor)
 
     @classmethod
     def from_bytes(
@@ -261,8 +300,11 @@ class ReplaySession:
         content: bytes,
         *,
         allowlist: Mapping[str, Mapping[str, Sequence[str]]],
+        redactor: ReplayRedactor | None = None,
     ) -> "ReplaySession":
         declared = _boundary_fields(allowlist)
+        if redactor is not None and not callable(redactor):
+            raise TypeError("redactor must be callable")
         if not isinstance(content, bytes) or len(content) > MAX_FIXTURE_BYTES:
             raise ReplayFixtureError(f"fixture must be bytes no larger than {MAX_FIXTURE_BYTES}")
         lines = content.splitlines()
@@ -340,7 +382,7 @@ class ReplaySession:
             exchanges.append((boundary, request, response))
         if close_data.get("exchange_count") != len(exchanges):
             raise ReplayFixtureError("fixture exchange count does not match its close record")
-        return cls(exchanges, declared)
+        return cls(exchanges, declared, redactor)
 
     @property
     def remaining(self) -> int:
@@ -353,7 +395,9 @@ class ReplaySession:
         if boundary != expected_boundary:
             raise ReplayDivergenceError("replay boundary order differs from the fixture")
         fields = self._exchanges_fields(boundary)
-        actual = _allowed_values(request, fields.request, label="replay request")
+        actual = _redacted_values(
+            request, fields.request, boundary=boundary, side="request", redactor=self._redactor
+        )
         if _canonical(actual) != _canonical(expected_request):
             raise ReplayDivergenceError("replay request differs from the recorded allowlisted fields")
         self._cursor += 1
@@ -369,6 +413,7 @@ class ReplaySession:
 
 
 __all__ = [
+    "ReplayRedactor",
     "ReplayRecorder",
     "ReplaySession",
     "ReplayFixtureError",

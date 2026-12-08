@@ -78,7 +78,7 @@ async def main():
 asyncio.run(main())
 ```
 
-The experimental replay API is separate from metadata-only capture. It requires caller-owned allowlists and rejects undeclared fields, nested objects, and incomplete fixtures:
+The experimental replay API is separate from metadata-only capture. It requires caller-owned allowlists and rejects undeclared fields, nested objects, and incomplete fixtures. Supply a deterministic redactor when fixture values need transformation; use the identical policy when replaying:
 
 ```python
 from chronotrace import ReplayRecorder, ReplaySession
@@ -90,17 +90,23 @@ allowlist = {
     }
 }
 
+def redact(boundary, side, field, value):
+    # Example policy only. Replace with rules reviewed for your own data.
+    if field == "sku":
+        return "[redacted]"
+    return value
+
 # In a local test, record only synthetic values selected by the application.
-with ReplayRecorder("inventory.fixture.jsonl", allowlist=allowlist) as fixture:
+with ReplayRecorder("inventory.fixture.jsonl", allowlist=allowlist, redactor=redact) as fixture:
     fixture.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
 
 # Inject the session instead of the external tool; there is no live fallback.
-replay = ReplaySession.from_path("inventory.fixture.jsonl", allowlist=allowlist)
+replay = ReplaySession.from_path("inventory.fixture.jsonl", allowlist=allowlist, redactor=redact)
 result = replay.call("inventory.lookup", {"sku": "CT-42"})
 replay.finish()
 ```
 
-This is a boundary substitution fixture, not deterministic re-execution of the model, service, or process. The format is experimental; use synthetic values and never allowlist credentials or private production data. See the [replay contract](docs/REPLAY_CONTRACT.md).
+This is a boundary substitution fixture, not deterministic re-execution of the model, service, or process. A redactor transforms allowlisted scalar values before writing and request matching; policy failures leave the fixture incomplete. It is not secret detection: the caller must verify that its policy removes sensitive values. The format is experimental; use synthetic values and never allowlist credentials or private production data. See the [replay contract](docs/REPLAY_CONTRACT.md).
 
 ## SDK examples
 

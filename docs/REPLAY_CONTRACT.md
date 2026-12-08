@@ -27,7 +27,9 @@ An opt-in replay fixture should store an ordered exchange for each wrapped bound
 }
 ```
 
-The existing canonical JSONL envelope remains unchanged. The experimental [`ReplayRecorder`](../sdks/python/chronotrace/replay.py) requires a boundary-specific request and response allowlist. It accepts only top-level JSON scalars, rejects undeclared fields and nested values before serialization, limits strings to 1 MiB, and enforces per-event and total fixture size bounds. The fixture version and event family remain experimental, not a stable interchange contract. This prototype does not redact values or detect secrets: callers must never allowlist credentials or sensitive data and should use synthetic fixtures.
+The existing canonical JSONL envelope remains unchanged. The experimental [`ReplayRecorder`](../sdks/python/chronotrace/replay.py) requires a boundary-specific request and response allowlist. It accepts only top-level JSON scalars, rejects undeclared fields and nested values before serialization, limits strings to 1 MiB, and enforces per-event and total fixture size bounds. An optional caller-supplied `redactor(boundary, side, field, value)` transforms each allowlisted scalar before it is written; pass the same deterministic policy to `ReplaySession` so live replay requests are transformed before comparison. If the policy raises or returns an unsupported value, the recorder latches an incomplete fixture and emits a value-free error. The fixture version and event family remain experimental, not a stable interchange contract.
+
+The redactor is a hook, not automatic secret detection or a safety guarantee. The caller owns the policy, must review its behavior, keep it deterministic and side-effect-free, and must still avoid allowlisting credentials or sensitive data. A policy that returns its input unchanged does not redact it. Use synthetic fixtures by default and review any fixture before sharing.
 
 During replay, a harness substitutes [`ReplaySession.call()`](../sdks/python/chronotrace/replay.py) for the external dependency. It verifies the next boundary name and canonicalized allowlisted request, returns the recorded response, and advances exactly one exchange. It reports a value-free divergence for a changed request, unexpected call, missing call, or exhausted fixture. It has no network client and never falls back to a live dependency.
 
@@ -42,7 +44,7 @@ During replay, a harness substitutes [`ReplaySession.call()`](../sdks/python/chr
 
 ## Privacy and fixture handling
 
-Replay payload capture is a separate, explicit API. The existing metadata-only `CaptureWriter` and OpenAI Agents processor remain payload-free by default. Fixtures should be synthetic, stored locally, reviewed before sharing, and excluded from public traces if they contain user data or secrets. The prototype does not implement automatic redaction; the application must supply already-safe scalar values. A future redaction layer must run before bytes enter a queue or file and make a fixture incomplete on failure.
+Replay payload capture is a separate, explicit API. The existing metadata-only `CaptureWriter` and OpenAI Agents processor remain payload-free by default. Fixtures should be synthetic, stored locally, reviewed before sharing, and excluded from public traces if they contain user data or secrets. The optional redactor executes before bytes enter the file and is repeated on replay requests; policy failures make the fixture incomplete. The application remains responsible for selecting safe fields and verifying that its policy actually removes sensitive values.
 
 The contract does not make arbitrary production traces safe to share. It does not define encryption-at-rest or key management; sensitive fixtures must not be committed as repository examples.
 
@@ -50,10 +52,10 @@ The contract does not make arbitrary production traces safe to share. It does no
 
 Before calling the first replay slice complete, the implementation must provide:
 
-1. A stable Python boundary adapter with payload capture disabled unless the caller supplies an explicit allowlist and redaction policy.
+1. A stable Python boundary adapter with payload capture disabled unless the caller supplies an explicit allowlist and redaction policy. The current experimental API now has both controls, but its fixture contract is not stable.
 2. A synthetic JSONL fixture that is consumed without provider or network access.
 3. Repeated application-harness runs that produce the same declared output and consume every exchange exactly once. The example currently demonstrates this narrow condition with a fixed injected clock.
-4. Tests for request divergence, extra and missing calls, unsupported versions, malformed/truncated files, incomplete captures, size limits, and redaction failure.
+4. Tests for request divergence, extra and missing calls, unsupported versions, malformed/truncated files, incomplete captures, size limits, and redaction failure. The current slice covers these at its API boundary; broader integration failure paths remain open.
 5. An integration test proving undeclared external calls cannot fall through to a live dependency.
 6. Documentation that distinguishes boundary replay from process rewind and general deterministic execution.
 

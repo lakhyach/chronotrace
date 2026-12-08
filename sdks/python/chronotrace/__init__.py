@@ -79,6 +79,7 @@ from .replay import (  # noqa: E402
     ReplayFixtureError,
     ReplayPrivacyError,
     ReplayRecorder,
+    ReplayRedactor,
     ReplaySession,
 )
 
@@ -90,6 +91,7 @@ __all__ = [
     "CaptureCloseError",
     "CaptureClosedError",
     "ReplayRecorder",
+    "ReplayRedactor",
     "ReplaySession",
     "ReplayFixtureError",
     "ReplayPrivacyError",

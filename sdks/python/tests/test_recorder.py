@@ -314,6 +314,60 @@ class ReplayTests(unittest.TestCase):
         with self.assertRaises(ReplayFixtureError):
             ReplaySession.from_bytes(output.getvalue(), allowlist=self.ALLOWLIST)
 
+    def test_redactor_runs_before_write_and_again_for_replay_requests(self):
+        output = io.BytesIO()
+        calls = []
+
+        def redact(boundary, side, field, value):
+            calls.append((boundary, side, field))
+            return "[redacted]" if isinstance(value, str) else value
+
+        with ReplayRecorder(output, allowlist=self.ALLOWLIST, redactor=redact) as recorder:
+            recorder.record("inventory.lookup", {"sku": "private-sku"}, {"available": 17})
+
+        fixture = output.getvalue()
+        self.assertNotIn(b"private-sku", fixture)
+        self.assertIn(b"[redacted]", fixture)
+        session = ReplaySession.from_bytes(fixture, allowlist=self.ALLOWLIST, redactor=redact)
+        self.assertEqual(session.call("inventory.lookup", {"sku": "private-sku"}), {"available": 17})
+        session.finish()
+        self.assertEqual(
+            calls,
+            [
+                ("inventory.lookup", "request", "sku"),
+                ("inventory.lookup", "response", "available"),
+                ("inventory.lookup", "request", "sku"),
+            ],
+        )
+
+    def test_redaction_failure_latches_fixture_incomplete_without_leaking_error(self):
+        output = io.BytesIO()
+
+        def broken_redactor(_boundary, _side, _field, _value):
+            raise RuntimeError("private-token-must-not-escape")
+
+        recorder = ReplayRecorder(output, allowlist=self.ALLOWLIST, redactor=broken_redactor)
+        with self.assertRaises(ReplayPrivacyError) as raised:
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+        self.assertNotIn("private-token", str(raised.exception))
+        recorder.close()
+        self.assertNotIn(b"CT-42", output.getvalue())
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(output.getvalue(), allowlist=self.ALLOWLIST)
+
+    def test_invalid_redactor_output_fails_closed(self):
+        output = io.BytesIO()
+        recorder = ReplayRecorder(
+            output,
+            allowlist=self.ALLOWLIST,
+            redactor=lambda _boundary, _side, _field, _value: {"nested": "value"},
+        )
+        with self.assertRaises(ReplayPrivacyError):
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+        recorder.close()
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(output.getvalue(), allowlist=self.ALLOWLIST)
+
     def test_rejects_divergence_without_consuming_the_expected_exchange(self):
         session = ReplaySession.from_bytes(self.fixture(), allowlist=self.ALLOWLIST)
         with self.assertRaises(ReplayDivergenceError):
