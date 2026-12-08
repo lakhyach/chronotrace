@@ -12,9 +12,10 @@ This is the maintainer's source of truth for launch readiness. Update status fro
 
 ## Current verification snapshot
 
-CI snapshot checked 2026-12-09. The workflow now pins the macOS leg to the supported `macos-15` image. The full Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript matrix passed on [the latest CI run](https://github.com/lakhyach/chronotrace/actions/runs/48136325754).
+CI snapshot checked 2026-12-09. The workflow pins the macOS leg to `macos-15`. The Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript matrix passed on commit `71c58ee`; each Rust platform also runs the capture example, validates its output, and inspects it with the CLI. [CI run](https://github.com/lakhyach/chronotrace/actions/runs/48137966672).
 
-- [x] Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript jobs passed on [the latest CI run](https://github.com/lakhyach/chronotrace/actions/runs/48136325754).
+- [x] Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript jobs passed on [CI run 48137966672](https://github.com/lakhyach/chronotrace/actions/runs/48137966672).
+- [x] Each Rust platform captures a local workflow trace, validates it, and inspects it through the CLI in CI.
 - [x] Four verified contributor issues are public: [#1](https://github.com/lakhyach/chronotrace/issues/1), [#2](https://github.com/lakhyach/chronotrace/issues/2), [#3](https://github.com/lakhyach/chronotrace/issues/3), and [#4](https://github.com/lakhyach/chronotrace/issues/4). Remaining drafts are tracked in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md).
 - [x] The v0.1.0 release is source-only. Users building the CLI need Rust; Python and TypeScript writers are available as SDKs.
 - [ ] Capture a concise, real terminal walkthrough showing an SDK-created trace being inspected by the Rust CLI. The existing homepage walkthrough is a product-site recording, not a substitute for this terminal proof.
