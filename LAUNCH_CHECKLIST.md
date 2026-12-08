@@ -1,30 +1,47 @@
-# First public release checklist
+# Public release and adoption checklist
 
-## Repository setup completed
+This is the maintainer's source of truth for launch readiness. Update status from GitHub before each campaign; do not treat social reach or stars as a release-quality signal.
 
-- [x] Created `lakhyach/chronotrace` as a public MIT-licensed repository on `main`.
-- [x] Added an accurate description, ten focused topics, and the deployed project homepage.
-- [x] Enabled Issues and Discussions and prepared labels for the contributor issue drafts.
-- [x] Published the architecture, protocol profile, security policy, contributor guide, and project site.
-- [x] Added cross-platform Rust checks and Python, TypeScript, and Go SDK checks to GitHub Actions.
-- [x] Added a repository social preview and custom SVG favicon.
-- [x] Rebuilt the project homepage around an integration flow, searchable directory, category filters, contributor CTA, and responsive footer.
+## Repository and release
 
-## Release and community work
+- [x] Public MIT repository: [`lakhyach/chronotrace`](https://github.com/lakhyach/chronotrace).
+- [x] `v0.1.0` source release published with the compatibility profile and replay limitations: [release page](https://github.com/lakhyach/chronotrace/releases/tag/v0.1.0). It is source-only; there are no prebuilt CLI assets.
+- [x] Repository description, focused topics, homepage, Issues, Discussions, labels, social preview, and favicon are configured.
+- [x] README, architecture, protocol profile, security policy, contributor guide, project site, sitemap, and `llms.txt` are published.
+- [x] The site has an interactive trace playground, searchable integration directory, project walkthrough, and contributor paths.
 
-- [x] Published the `v0.1.0` source release with the compatibility profile and replay limitations in its release notes: <https://github.com/lakhyach/chronotrace/releases/tag/v0.1.0>.
-- [x] Confirm the current source commit passes the Linux, Windows, macOS, and SDK jobs. Commit [`d66e711`](https://github.com/lakhyach/chronotrace/commit/d66e7116bed9b84d434899720adca40b17b6b3b2) passed CI run [#29](https://github.com/lakhyach/chronotrace/actions/runs/48051597694); its GitHub Pages deployment [#26](https://github.com/lakhyach/chronotrace/actions/runs/48051594999) also succeeded.
-- [x] Verify the deployed homepage, engineering note, project sitemap, and `llms.txt` return HTTP 200.
-- [ ] Record a short terminal demo showing a Python or TypeScript SDK writing a trace that the Rust CLI inspects.
-- [ ] Review the ten issue drafts in `GOOD_FIRST_ISSUES.md` and publish the ones that are still actionable.
-- [ ] Pin a format-feedback issue and an adapter-request Discussion after those posts exist.
-- [ ] Ask a small number of agent-framework and tracing maintainers for specific interoperability feedback; avoid mass promotion or requests for stars.
-- [ ] Triage new issues and pull requests promptly, with a reproduction, decision, and next step.
+## Current verification snapshot
+
+Last checked: 2026-12-08. Latest local `main` commit: `002cd4128d99ebcdf9eb75a33cd97fcc43406f09` (`test(python): guard replay integration against live fallback`).
+
+- [x] Rust/Linux, Rust/Windows, Go, Python, and TypeScript jobs passed on [CI run #42](https://github.com/lakhyach/chronotrace/actions/runs/48103070853).
+- [ ] Rust/macOS job was canceled on run #42; a retry has been requested. Recheck the Actions run before claiming the full matrix is green.
+- [x] GitHub reports zero open issues. Ten scoped issue drafts are in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md), but none are public entry points until reviewed and published.
+- [x] The v0.1.0 release is source-only. Users building the CLI need Rust; Python and TypeScript writers are available as SDKs.
+- [ ] Capture a concise, real terminal walkthrough showing an SDK-created trace being inspected by the Rust CLI. The existing homepage walkthrough is a product-site recording, not a substitute for this terminal proof.
+
+## Contributor activation
+
+- [ ] Recheck the ten issue drafts against `main`, create only issues with current, testable acceptance criteria, and apply the existing labels.
+- [ ] Once issues exist, pin one format-feedback issue and open a separate adapter-request Discussion with a clear question and example fixture.
+- [ ] Add a short maintainer note to the Discussions welcome category with scope, response expectations, and how to share sanitized traces.
+- [ ] Review first-time issues and pull requests promptly; respond with a reproduction request, a decision, or a concrete next step.
+- [ ] Ask a small number of relevant agent-framework and tracing maintainers for specific interoperability feedback after preparing the reproducible demo. Do not mass-message or ask for stars.
+
+## Responsible discovery plan
+
+Use [`docs/COMMUNITY_GROWTH.md`](docs/COMMUNITY_GROWTH.md) for channel-specific guidance and draft copy. The order is product proof, useful contribution paths, then distribution. Start with audiences already working on agent-session export formats, trace interchange, and SDK instrumentation.
+
+- [ ] Publish a technically useful walkthrough from the maintainer's own experience, with an honest description of the v0.1 scope and a link to the source.
+- [ ] Share it on one or two relevant channels where the maintainer already participates; adapt it to each community's rules and context.
+- [ ] Before posting on Hacker News or Reddit, read current rules and norms. Hacker News submissions and comments must be written by the human author, not generated for them. Reddit communities may require moderator approval for project posts.
+- [ ] Do not request or coordinate stars, votes, comments, follows, or forks. Invite independent evaluation and specific technical feedback instead.
+- [ ] Review GitHub traffic, clone/referrer data, Search Console impressions/clicks, first successful quickstarts, and contributor conversations monthly. Do not add invasive tracking to the public site just to optimize vanity metrics.
 
 ## Scope boundary
 
-The initial request described a deterministic replay debugger with binary storage, lock-free capture, and FFI/gRPC SDK bindings. The published v0.1 release is intentionally a smaller JSON/JSONL interoperability foundation: it does not re-execute application code, claim zero overhead, or implement binary traces, lock-free capture, or FFI/gRPC. The homepage and README now state this boundary directly. The gap is a roadmap decision, not completed v0.1 functionality.
+The original concept described a deterministic application re-execution debugger with binary storage, lock-free capture, and FFI/gRPC bindings. The published v0.1 release is a smaller JSON/JSONL interoperability foundation. It does not re-execute application code, claim zero overhead, or implement binary traces, lock-free capture, or FFI/gRPC. Cursor navigation and prefix forks operate on recorded events. These are roadmap decisions, not completed v0.1 functionality.
 
 ## Discovery limits
 
-Google Chrome Discover, GitHub search, and social feeds choose what to show using systems ChronoTrace does not control. Good metadata, a clear demo, accurate claims, useful issues, reliable releases, and responsive review make the project easier to evaluate. They cannot guarantee top placement or viral growth.
+Google Chrome Discover, Google Search, GitHub search, and social feeds rank content using systems ChronoTrace does not control. Relevant metadata, accurate product claims, a verifiable demo, useful contributor tasks, and responsive maintenance make the project easier to evaluate. They cannot guarantee ranking, stars, or viral growth.

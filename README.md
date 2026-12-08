@@ -216,7 +216,7 @@ See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctnes
 
 ## Discovery and community
 
-No repository can control Chrome Discover, GitHub search, or social-feed ranking. Good documentation, a reliable release, useful examples, honest claims, and responsive contribution review make the project easier to evaluate; ranking and viral growth cannot be guaranteed. See the [launch checklist](LAUNCH_CHECKLIST.md) for practical outreach steps.
+No repository can control Chrome Discover, GitHub search, or social-feed ranking. Good documentation, a reliable release, useful examples, honest claims, and responsive contribution review make the project easier to evaluate; ranking and viral growth cannot be guaranteed. See the [launch checklist](LAUNCH_CHECKLIST.md) and [community growth notes](docs/COMMUNITY_GROWTH.md) for practical, responsible outreach steps.
 
 ## License
 
