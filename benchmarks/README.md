@@ -30,3 +30,17 @@ python benchmarks/python_capture.py --iterations 500 --samples 5 --queue-capacit
 ```
 
 The command prints a machine-readable JSON report and writes the same report to `--output`. It includes per-operation p50/p95/p99 latency, end-to-end throughput including queue drain/flush, serialized bytes, event/drop counts, and a separate untimed `tracemalloc` peak pass. Constructor setup is outside timed intervals. Use the results at [python-http-capture-2026-12-08.md](results/python-http-capture-2026-12-08.md) alongside the raw samples. This loopback fixture is useful for comparing instrumentation overhead at a local boundary; it is not a representative application workload and does not justify general performance or queue-capacity claims. Keep the machine idle and run multiple rounds before comparing code changes.
+
+## OpenAI Agents SDK scripted workflow comparison
+
+Run the provider-free tool workflow benchmark after installing both packages:
+
+```sh
+python -m pip install -e sdks/python
+python -m pip install -e plugins/openai-agents-python
+python benchmarks/openai_agents_processor.py --iterations 100 --samples 5 --warmup 10 --queue-capacity 512 --memory-iterations 20 --output benchmarks/results/openai-agents-scripted-YYYY-MM-DD.json
+```
+
+It compares the same OpenAI Agents SDK workflow with tracing disabled and with the ChronoTrace processor installed. The workflow makes two scripted model turns around one real SDK tool dispatch and a deterministic local tool function. `ScriptedModel` makes no provider calls. The harness reports per-workflow p50/p95/p99 latency, throughput, trace bytes/events, queue drops, completeness, and a separate peak `tracemalloc` profile. It verifies the returned answer, expected trace count, matching span starts/completions, no drops, and absence of prompt, tool-key, and result content in the trace. Processor construction and installation cost are outside the timed region.
+
+This is a controlled SDK-path diagnostic, not a representative application workload or a claim about provider-backed agents. Its short deterministic operations are sensitive to scheduler and machine noise; interpret small apparent gains or losses as noise until the same run is measured in a maintained agent service with capture disabled and enabled. This benchmark does not close the real-workload gate in [the roadmap](../docs/ROADMAP.md).

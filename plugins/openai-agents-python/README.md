@@ -53,3 +53,5 @@ cargo run -p chronotrace-core --bin chronotrace -- inspect openai-agent.jsonl
 ```
 
 Scripted workflow tests establish API compatibility and event mapping. They are not representative performance measurements. See the [runtime roadmap](../../docs/ROADMAP.md) for the remaining real-workload benchmark gate.
+
+The reproducible [scripted tool-workflow benchmark](../../benchmarks/README.md#openai-agents-sdk-scripted-workflow-comparison) compares the SDK path with tracing off and with the ChronoTrace processor. It validates trace completeness and payload omission while reporting local timing; it does not replace measurement in a maintained provider-backed application.

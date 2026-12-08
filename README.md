@@ -140,7 +140,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol profile, ADRs, and requirements audit.
-- `benchmarks/` — reader smoke benchmark, capture comparison harness, and a machine-specific [exploratory baseline](benchmarks/results/capture-overhead-2026-12-08.md); no “zero overhead” claim.
+- `benchmarks/` — reader smoke benchmark, capture comparison harness, and a provider-free [OpenAI Agents SDK tool-workflow comparison](benchmarks/results/openai-agents-scripted-2026-12-08.md); neither fixture supports a general “zero overhead” claim.
 - `.github/` — CI and contributor templates.
 
 ## Contributing

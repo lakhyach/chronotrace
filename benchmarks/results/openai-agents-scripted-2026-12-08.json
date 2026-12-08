@@ -1,0 +1,157 @@
+{
+  "benchmark": "openai_agents_scripted_tool_workflow",
+  "configuration": {
+    "allocation_metric": "tracemalloc peak traced Python bytes in a separate untimed pass",
+    "allocation_profile_workflows": 20,
+    "expected_result": "record-42 is ready",
+    "iterations_per_sample": 100,
+    "queue_capacity": 512,
+    "timed_samples": 5,
+    "tool_argument_fixture": "account-42",
+    "trace_output_includes_warmup_workflows": true,
+    "warmup_workflows_per_sample": 10,
+    "workflow": "Two scripted model turns, one real SDK tool dispatch, one deterministic local tool call, fixed final response."
+  },
+  "environment": {
+    "date": "2026-12-08",
+    "logical_processors": 12,
+    "machine": "win-amd64",
+    "openai_agents": "0.26.2",
+    "os": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel(R) Core(TM) 5 210H",
+    "python": "3.11.15"
+  },
+  "median": {
+    "capture_off": {
+      "bytes_written": 0,
+      "complete": true,
+      "dropped_events": 0,
+      "events_written": 0,
+      "p50_ms": 2.422,
+      "p95_ms": 3.006,
+      "p99_ms": 3.448,
+      "workflows_per_second": 402.824
+    },
+    "chronotrace_processor": {
+      "bytes_written": 276016,
+      "complete": true,
+      "dropped_events": 0,
+      "events_written": 1320,
+      "p50_ms": 2.647,
+      "p95_ms": 3.406,
+      "p99_ms": 3.86,
+      "workflows_per_second": 369.425
+    }
+  },
+  "peak_traced_bytes": {
+    "capture_off": 218659,
+    "chronotrace_processor": 518627
+  },
+  "samples": {
+    "capture_off": [
+      {
+        "bytes_written": 0,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 0,
+        "p50_ms": 2.5622,
+        "p95_ms": 4.2162,
+        "p99_ms": 4.7612,
+        "workflows_per_second": 362.85247035404603
+      },
+      {
+        "bytes_written": 0,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 0,
+        "p50_ms": 2.7195,
+        "p95_ms": 3.8385,
+        "p99_ms": 4.0364,
+        "workflows_per_second": 357.5833231720072
+      },
+      {
+        "bytes_written": 0,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 0,
+        "p50_ms": 2.2303,
+        "p95_ms": 2.8305,
+        "p99_ms": 3.1168,
+        "workflows_per_second": 440.4120318805462
+      },
+      {
+        "bytes_written": 0,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 0,
+        "p50_ms": 2.2098,
+        "p95_ms": 2.8927,
+        "p99_ms": 3.381,
+        "workflows_per_second": 437.306246001381
+      },
+      {
+        "bytes_written": 0,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 0,
+        "p50_ms": 2.4221,
+        "p95_ms": 3.0059,
+        "p99_ms": 3.4483,
+        "workflows_per_second": 402.8241193358397
+      }
+    ],
+    "chronotrace_processor": [
+      {
+        "bytes_written": 276016,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 1320,
+        "p50_ms": 3.5562,
+        "p95_ms": 4.8941,
+        "p99_ms": 6.5275,
+        "workflows_per_second": 271.6828005497773
+      },
+      {
+        "bytes_written": 276016,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 1320,
+        "p50_ms": 2.9384,
+        "p95_ms": 4.287,
+        "p99_ms": 5.6153,
+        "workflows_per_second": 321.79380739997043
+      },
+      {
+        "bytes_written": 276016,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 1320,
+        "p50_ms": 2.5481,
+        "p95_ms": 3.4057,
+        "p99_ms": 3.8603,
+        "workflows_per_second": 383.35576603490915
+      },
+      {
+        "bytes_written": 276016,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 1320,
+        "p50_ms": 2.4838,
+        "p95_ms": 3.1124,
+        "p99_ms": 3.731,
+        "workflows_per_second": 390.0402443524123
+      },
+      {
+        "bytes_written": 276016,
+        "complete": true,
+        "dropped_events": 0,
+        "events_written": 1320,
+        "p50_ms": 2.6474,
+        "p95_ms": 3.3569,
+        "p99_ms": 3.8009,
+        "workflows_per_second": 369.4245068090478
+      }
+    ]
+  },
+  "scope_warning": "Provider-free ScriptedModel benchmark. It measures local SDK orchestration plus processor overhead; it is not a real provider, service, or production application workload."
+}

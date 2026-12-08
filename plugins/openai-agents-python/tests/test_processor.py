@@ -11,10 +11,12 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdks" / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(ROOT / "benchmarks"))
 
 from agents import Agent, RunConfig, Runner, set_trace_processors  # noqa: E402
 from agents.testing import ScriptedModel, assistant_message  # noqa: E402
 from chronotrace_agents import AgentsTraceProcessor  # noqa: E402
+from openai_agents_processor import run as run_benchmark  # noqa: E402
 
 
 class AgentsTraceProcessorTests(unittest.TestCase):
@@ -124,6 +126,23 @@ class AgentsTraceProcessorTests(unittest.TestCase):
             processor.force_flush()
         with self.assertRaisesRegex(OSError, "trace export failed"):
             processor.shutdown()
+
+    def test_scripted_tool_workflow_benchmark_checks_capture_integrity(self):
+        result = run_benchmark(
+            iterations=2,
+            samples=1,
+            warmup=1,
+            queue_capacity=32,
+            memory_iterations=1,
+        )
+
+        self.assertEqual(result["benchmark"], "openai_agents_scripted_tool_workflow")
+        self.assertIn("not a real provider", result["scope_warning"])
+        captured = result["median"]["chronotrace_processor"]
+        self.assertTrue(captured["complete"])
+        self.assertEqual(captured["dropped_events"], 0)
+        self.assertGreater(captured["events_written"], 0)
+        self.assertGreater(captured["bytes_written"], 0)
 
 
 if __name__ == "__main__":

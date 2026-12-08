@@ -31,7 +31,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | Bug, feature, and pull request templates; CI | Implemented | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/ci.yml`. |
 | Ten immediately actionable issue drafts by label | Implemented as drafts | `GOOD_FIRST_ISSUES.md`; the drafts are not published GitHub Issues. |
 | Working core, CLI, and SDK-to-reader example | Implemented | Python and TypeScript examples produce JSONL consumed by the Rust CLI; CI exercises the paths. |
-| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. OpenAI processor tests use the SDK's scripted model without provider requests. Tests do not cover production runtime capture, state-machine replay, FFI/gRPC, binary codecs, or representative real-workload overhead. |
+| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. OpenAI processor tests and its scripted tool-workflow benchmark use the SDK's scripted model without provider requests. Tests do not cover production runtime capture, state-machine replay, FFI/gRPC, binary codecs, or representative real-workload overhead. |
 | No TODOs in core critical path | Verified for v0.1 source | Search the core and plugin source before each release; unfinished capabilities above are explicitly scoped, not hidden behind stubs. |
 
 ## Repository tree
