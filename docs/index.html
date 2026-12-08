@@ -13,12 +13,12 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="alternate icon" href="favicon.svg">
-    <link rel="stylesheet" href="styles.css?v=rounded-arrows">
+    <link rel="stylesheet" href="styles.css?v=hero-flow-motion">
     <title>ChronoTrace Integrations — Connect the tools around your traces</title>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ChronoTrace","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","license":"https://opensource.org/license/mit","url":"https://lakhyach.github.io/chronotrace/","codeRepository":"https://github.com/lakhyach/chronotrace"}</script>
     <script defer src="assets/vendor/gsap.min.js"></script>
     <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
-    <script defer src="scripts/site.js"></script>
+    <script defer src="scripts/site.js?v=hero-flow-geometry"></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -50,10 +50,12 @@
 
         <div class="flow" aria-label="Python, TypeScript, and Go writers send trace events to the Rust reader. Available outputs branch to JSONL export, inspection, and cursor forks; planned source imports flow toward the reader.">
           <svg class="flow-wires" viewBox="0 0 1000 260" preserveAspectRatio="none" aria-hidden="true">
-            <defs><marker id="flow-arrow" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M1 1 13 7 1 13" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
-            <path class="route route-in" d="M245 142 H334" marker-end="url(#flow-arrow)"/>
-            <path class="route route-out" d="M600 142 H642 Q660 142 660 124 V88 Q660 70 669 70" marker-end="url(#flow-arrow)"/>
-            <path class="route route-planned" d="M669 210 H650 Q635 210 635 195 V190 Q635 175 620 175 H597" marker-end="url(#flow-arrow)"/>
+            <path class="route route-in" data-flow-route="in"/>
+            <path class="route route-out" data-flow-route="out"/>
+            <path class="route route-planned" data-flow-route="planned"/>
+            <path class="route-head" data-flow-head="in"/>
+            <path class="route-head" data-flow-head="out"/>
+            <path class="route-head" data-flow-head="planned"/>
           </svg>
           <section class="flow-column flow-input" aria-labelledby="input-streams-title">
             <h2 class="flow-label" id="input-streams-title">SDK writers</h2>

@@ -21,10 +21,11 @@ The source is a long page screenshot while the focused captures are viewport-siz
 
 ### Connector diagrams
 
-- **Hero:** the input from the SDK panel enters the core horizontally. The output trunk branches upward and downward using quadratic curve elbows; the planned-import route uses a separate reverse-flow curve. The output and import arrows terminate at their respective panels. This fixes the prior square-corner, visually misaligned branch routing.
+- **Hero:** the input from the SDK panel enters the core horizontally. The output trunk branches with a rounded elbow to the available outputs; the planned-import route uses a separate reverse-flow elbow into the core. JavaScript measures the actual panel rectangles and redraws route and arrowhead geometry on resize, so endpoints stay aligned when viewport or browser zoom changes. Explicit arrowhead paths end one CSS pixel before their target panel and avoid SVG marker scaling/clipping.
 - **CTA:** three input rows collect through a shared vertical trunk; top and bottom paths now use rounded elbows. The middle row stays horizontal into ChronoTrace. The output trunk branches to three destinations with matching curved top and bottom turns and arrowheads.
 - Both diagrams use solid, pale connector strokes like the reference. The planned route no longer has the dashed green line that appeared in a stale browser stylesheet.
-- Local DOM inspection confirmed curved `Q` path segments, the expected solid stroke (`rgb(226, 238, 230)`), and the cache-busted stylesheet URL `styles.css?v=rounded-arrows`.
+- Local DOM inspection confirmed curved `Q` path segments, explicit arrowheads, solid pale route strokes, and cache-busted asset URLs (`styles.css?v=hero-flow-motion`, `scripts/site.js?v=hero-flow-geometry`). The route tips were checked at 1200 px and 1920 px desktop widths.
+- The two hero hexagons now have separate, slow continuous float/rotation cycles. Their computed transforms changed during the visual check; under `prefers-reduced-motion: reduce`, both report `animation: none` and a static transform.
 
 ### Whole-page design
 
@@ -48,7 +49,7 @@ The source is a long page screenshot while the focused captures are viewport-siz
 
 ## Comparison history and fixes
 
-The first comparison pass showed hard 90-degree turns, a branch that appeared to converge incorrectly, and a dashed green planned route. Follow-up browser captures exposed a marker issue as well: its default stroke-width scaling let the card mask the arrow tip. The final output path ends at the card's left edge, and a fixed user-space marker places the tip just before that edge at both desktop sizes. The planned-source line starts at the panel boundary and its arrow terminates just outside the reader panel. Both flows retain quadratic elbows and the intended directions. The stylesheet URL is versioned to prevent a browser from reusing the earlier route color/style. The hero still and generated walkthrough video were refreshed from the corrected page state.
+The first comparison pass showed hard 90-degree turns, a branch that appeared to converge incorrectly, and a dashed green planned route. Follow-up captures showed that fixed coordinates and SVG markers still misplaced the `>` when the desktop column layout differed from the original diagram. The final route geometry measures the cards at runtime and draws separate arrowhead paths to the measured edges. The planned-source arrow still points into the reader. The hero still and generated walkthrough video were refreshed from the corrected page state.
 
 ## Final disposition
 

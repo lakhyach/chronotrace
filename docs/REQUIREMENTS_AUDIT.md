@@ -55,6 +55,8 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 
 The tree intentionally leaves out directories named `runtime`, `ffi`, or `capture`: those systems are not part of v0.1. The only plugin shipped is an example adapter, and the only trace storage format is JSON/JSONL.
 
+The staged implementation recommendation and exit criteria for deferred runtime capabilities are maintained in [the runtime roadmap](ROADMAP.md). The project should not describe the full original debugger concept as implemented until each capability has evidence at its stated scope.
+
 ## Release checks
 
 The source release is [v0.1.0](https://github.com/lakhyach/chronotrace/releases/tag/v0.1.0). Local Rust, Go CGO race, Python, and TypeScript checks passed during release preparation. GitHub Actions checks Rust on Ubuntu, Windows, and macOS plus all three SDKs. The latest check on the homepage commit should be inspected in Actions before treating that commit as fully verified; a queued or cancelled runner is not a passing check.

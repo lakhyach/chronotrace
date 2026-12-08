@@ -140,6 +140,8 @@ python -m unittest discover -s sdks/python/tests
 
 The original concept proposed deterministic application replay, binary traces, lock-free capture, native FFI/gRPC, and a general-purpose time-travel debugger. Those are future research areas, not v0.1 features. The current code does not promise zero overhead or deterministic execution replay.
 
+See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctness gates, and current status of these systems. The next milestone should define an opt-in capture contract and privacy/redaction behavior, then measure one real workflow before selecting a binary format or lock-free queue.
+
 ## Discovery and community
 
 No repository can control Chrome Discover, GitHub search, or social-feed ranking. Good documentation, a reliable release, useful examples, honest claims, and responsive contribution review make the project easier to evaluate; ranking and viral growth cannot be guaranteed. See the [launch checklist](LAUNCH_CHECKLIST.md) for practical outreach steps.

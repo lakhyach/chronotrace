@@ -6,6 +6,67 @@ const search = $('#search');
 const count = $('#result-count');
 const selected = new Set(['all']);
 
+function syncHeroRoutes() {
+  const flow = $('.flow');
+  const svg = $('.flow-wires');
+  if (!flow || !svg || getComputedStyle(svg).display === 'none') return;
+
+  const inputPanel = $('.input-panel');
+  const corePanel = $('.core-panel');
+  const outputPanel = $('.flow-branch:not(.planned-branch) .brand-panel');
+  const plannedPanel = $('.planned-panel');
+  if (!inputPanel || !corePanel || !outputPanel || !plannedPanel) return;
+
+  const svgBox = svg.getBoundingClientRect();
+  if (!svgBox.width || !svgBox.height) return;
+  svg.setAttribute('viewBox', `0 0 ${svgBox.width} ${svgBox.height}`);
+  const local = (x, y) => ({ x: x - svgBox.left, y: y - svgBox.top });
+  const box = element => element.getBoundingClientRect();
+  const centerY = rect => rect.top + rect.height / 2;
+  const input = box(inputPanel);
+  const core = box(corePanel);
+  const output = box(outputPanel);
+  const planned = box(plannedPanel);
+
+  const inputStart = local(input.right + 1, centerY(input));
+  const inputEnd = local(core.left - 1, centerY(core));
+  const outputStart = local(core.right - 1, centerY(core));
+  const outputEnd = local(output.left - 1, centerY(output));
+  const plannedStart = local(planned.left + 1, centerY(planned));
+  const plannedEnd = local(core.right + 1, centerY(core));
+
+  const roundedBranch = (start, end) => {
+    const deltaX = end.x - start.x;
+    const directionY = Math.sign(end.y - start.y) || 1;
+    const radius = Math.min(18, Math.abs(end.y - start.y) / 2, Math.abs(deltaX) / 3);
+    if (radius < 1) return `M ${start.x} ${start.y} H ${end.x}`;
+    const trunkX = start.x + deltaX / 2;
+    const towardRight = deltaX > 0;
+    const firstCorner = trunkX + (towardRight ? -radius : radius);
+    const secondCorner = trunkX + (towardRight ? radius : -radius);
+    return `M ${start.x} ${start.y} H ${firstCorner} Q ${trunkX} ${start.y} ${trunkX} ${start.y + directionY * radius} V ${end.y - directionY * radius} Q ${trunkX} ${end.y} ${secondCorner} ${end.y} H ${end.x}`;
+  };
+  const arrowHead = (point, direction) => `M ${point.x - direction * 12} ${point.y - 7} L ${point.x} ${point.y} L ${point.x - direction * 12} ${point.y + 7}`;
+
+  $('[data-flow-route="in"]').setAttribute('d', `M ${inputStart.x} ${inputStart.y} H ${inputEnd.x}`);
+  $('[data-flow-route="out"]').setAttribute('d', roundedBranch(outputStart, outputEnd));
+  $('[data-flow-route="planned"]').setAttribute('d', roundedBranch(plannedStart, plannedEnd));
+  $('[data-flow-head="in"]').setAttribute('d', arrowHead(inputEnd, 1));
+  $('[data-flow-head="out"]').setAttribute('d', arrowHead(outputEnd, 1));
+  $('[data-flow-head="planned"]').setAttribute('d', arrowHead(plannedEnd, -1));
+}
+
+syncHeroRoutes();
+if ('ResizeObserver' in window) {
+  const flowObserver = new ResizeObserver(syncHeroRoutes);
+  [$('.flow'), $('.input-panel'), $('.core-panel'), $('.brand-panel:not(.planned-panel)'), $('.planned-panel')]
+    .filter(Boolean)
+    .forEach(element => flowObserver.observe(element));
+} else {
+  window.addEventListener('resize', syncHeroRoutes, { passive: true });
+}
+window.addEventListener('load', syncHeroRoutes, { once: true });
+
 function renderCards() {
   const query = (search?.value || '').trim().toLowerCase();
   let shown = 0;
@@ -123,6 +184,7 @@ function animatePage() {
   gsap.fromTo('.hero-copy-block', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: .75, ease: 'power3.out' });
   gsap.fromTo('.flow-panel', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .65, stagger: .12, delay: .2, ease: 'power2.out' });
   gsap.fromTo('.route', { strokeDasharray: 1200, strokeDashoffset: 1200 }, { strokeDashoffset: 0, duration: 1.1, stagger: .12, delay: .28, ease: 'power2.inOut' });
+  gsap.fromTo('.route-head', { opacity: 0 }, { opacity: 1, duration: .25, delay: .85, ease: 'power1.out' });
   reveal('.hero-caption', { trigger: '.flow', from: { y: 8 }, duration: .45 });
   reveal('.filter-rail', { trigger: '.directory', from: { x: -18, y: 0 } });
   reveal('.searchbox', { trigger: '.directory', from: { y: 10 }, duration: .45 });
