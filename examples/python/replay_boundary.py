@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Mapping
 
 from chronotrace import ReplayRecorder, ReplayRedactor, ReplaySession
 
@@ -31,11 +31,16 @@ def lookup_inventory(sku: str) -> dict[str, int]:
 
 
 def inventory_workflow(
-    lookup: Callable[[str], dict[str, int]],
+    lookup: Callable[[str], Mapping[str, object]],
     clock: Callable[[], str],
 ) -> dict[str, object]:
     stock = lookup("CT-42")
     return {"sku": "CT-42", **stock, "observed_at": clock()}
+
+
+def replay_inventory_lookup(session: ReplaySession, sku: str) -> dict[str, object]:
+    """Resolve only from the fixture; there is deliberately no live fallback."""
+    return session.call(BOUNDARY, {"sku": sku})
 
 
 def main() -> None:
@@ -60,7 +65,7 @@ def main() -> None:
 
     session = ReplaySession.from_path(path, allowlist=ALLOWLIST, redactor=redactor)
     replayed = inventory_workflow(
-        lambda sku: session.call(BOUNDARY, {"sku": sku}),
+        lambda sku: replay_inventory_lookup(session, sku),
         lambda: FIXED_TIME,
     )
     session.finish()

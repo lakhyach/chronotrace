@@ -33,6 +33,8 @@ The redactor is a hook, not automatic secret detection or a safety guarantee. Th
 
 During replay, a harness substitutes [`ReplaySession.call()`](../sdks/python/chronotrace/replay.py) for the external dependency. It verifies the next boundary name and canonicalized allowlisted request, returns the recorded response, and advances exactly one exchange. It reports a value-free divergence for a changed request, unexpected call, missing call, or exhausted fixture. It has no network client and never falls back to a live dependency.
 
+The maintained [`replay_boundary.py`](../examples/python/replay_boundary.py) example exposes a replay-only `replay_inventory_lookup()` adapter with no live-dependency parameter. The Python integration test runs the example workflow through this seam, denies standard-library HTTP connections, replaces its live lookup with a failure sentinel, and checks both successful replay and divergence/exhaustion. This proves fail-closed substitution for that declared boundary. It does not block unrelated I/O elsewhere in an application or prove safety for other transports and integrations.
+
 ## Determinism and completeness
 
 - Replay accepts only a complete fixture with a supported contract version and no truncation or unmatched exchanges.
@@ -56,7 +58,7 @@ Before calling the first replay slice complete, the implementation must provide:
 2. A synthetic JSONL fixture that is consumed without provider or network access.
 3. Repeated application-harness runs that produce the same declared output and consume every exchange exactly once. The example currently demonstrates this narrow condition with a fixed injected clock.
 4. Tests for request divergence, extra and missing calls, unsupported versions, malformed/truncated files, incomplete captures, size limits, and redaction failure. The current slice covers these at its API boundary; broader integration failure paths remain open.
-5. An integration test proving undeclared external calls cannot fall through to a live dependency.
+5. An integration test proving the maintained inventory boundary cannot fall through to its live dependency. The current test exercises that example seam and standard-library HTTP; each future integration needs its own equivalent guard. It cannot sandbox unrelated application I/O.
 6. Documentation that distinguishes boundary replay from process rewind and general deterministic execution.
 
-Until these conditions pass, ChronoTrace cursor stepping and prefix forks continue to operate on recorded events only; they do not replay an application.
+Until these conditions pass for a real supported application, ChronoTrace cursor stepping and prefix forks continue to operate on recorded events only; they do not replay an application.
