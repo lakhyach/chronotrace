@@ -12,7 +12,7 @@ This is the maintainer's source of truth for launch readiness. Update status fro
 
 ## Current verification snapshot
 
-Last checked: 2026-12-08. Latest local `main` commit: `002cd4128d99ebcdf9eb75a33cd97fcc43406f09` (`test(python): guard replay integration against live fallback`).
+CI snapshot checked 2026-12-08. The implementation revision covered by run #42 was `002cd4128d99ebcdf9eb75a33cd97fcc43406f09` (`test(python): guard replay integration against live fallback`); the subsequent `1a1ddfd` update changed documentation only.
 
 - [x] Rust/Linux, Rust/Windows, Go, Python, and TypeScript jobs passed on [CI run #42](https://github.com/lakhyach/chronotrace/actions/runs/48103070853).
 - [ ] Rust/macOS job was canceled on run #42; a retry has been requested. Recheck the Actions run before claiming the full matrix is green.
