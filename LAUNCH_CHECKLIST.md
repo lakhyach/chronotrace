@@ -12,10 +12,9 @@ This is the maintainer's source of truth for launch readiness. Update status fro
 
 ## Current verification snapshot
 
-CI snapshot checked 2026-12-09. The current source revision is `ca9afc5` (`docs: publish contributor issue paths`). Its Rust/Linux, Rust/Windows, Go, Python, and TypeScript jobs passed on [CI run #43](https://github.com/lakhyach/chronotrace/actions/runs/48130495457). The Rust/macOS job was canceled while queued; a targeted rerun remained queued at the time of this check, so the full matrix is not green. The workflow now pins the macOS leg to the supported `macos-15` image for the next run.
+CI snapshot checked 2026-12-09. The workflow now pins the macOS leg to the supported `macos-15` image. The full Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript matrix passed on [the latest CI run](https://github.com/lakhyach/chronotrace/actions/runs/48136325754).
 
-- [x] Rust/Linux, Rust/Windows, Go, Python, and TypeScript jobs passed on [CI run #43](https://github.com/lakhyach/chronotrace/actions/runs/48130495457).
-- [ ] Confirm a successful Rust/macOS job on the pinned `macos-15` runner before claiming the full matrix is green.
+- [x] Rust/Linux, Rust/Windows, Rust/macOS, Go, Python, and TypeScript jobs passed on [the latest CI run](https://github.com/lakhyach/chronotrace/actions/runs/48136325754).
 - [x] Four verified contributor issues are public: [#1](https://github.com/lakhyach/chronotrace/issues/1), [#2](https://github.com/lakhyach/chronotrace/issues/2), [#3](https://github.com/lakhyach/chronotrace/issues/3), and [#4](https://github.com/lakhyach/chronotrace/issues/4). Remaining drafts are tracked in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md).
 - [x] The v0.1.0 release is source-only. Users building the CLI need Rust; Python and TypeScript writers are available as SDKs.
 - [ ] Capture a concise, real terminal walkthrough showing an SDK-created trace being inspected by the Rust CLI. The existing homepage walkthrough is a product-site recording, not a substitute for this terminal proof.
@@ -39,6 +38,7 @@ Use [`docs/COMMUNITY_GROWTH.md`](docs/COMMUNITY_GROWTH.md) for channel-specific 
 - [ ] Before posting on Hacker News or Reddit, read current rules and norms. Hacker News submissions and comments must be written by the human author, not generated for them. Reddit communities may require moderator approval for project posts.
 - [ ] Do not request or coordinate stars, votes, comments, follows, or forks. Invite independent evaluation and specific technical feedback instead.
 - [x] A maintainer-disclosed r/LLMDevs post was removed by Reddit's automated filters after submission. It is not a published community post; check with moderators before attempting another submission.
+- [x] Search Console has the ChronoTrace URL-prefix property. URL Inspection reports the homepage is on Google and served over HTTPS. The published sitemap was re-submitted on 2026-12-09 and Google accepted it; the previous fetch error remains visible while it reprocesses. The Performance report is still processing and has no ChronoTrace baseline yet.
 - [ ] Review GitHub traffic, clone/referrer data, Search Console impressions/clicks, first successful quickstarts, and contributor conversations monthly. Do not add invasive tracking to the public site just to optimize vanity metrics.
 
 ## Scope boundary
