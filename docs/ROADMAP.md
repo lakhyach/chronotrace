@@ -22,9 +22,10 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 2. Measure capture before optimizing it
 
-- Add reproducible workloads for small, large, concurrent, and failure-heavy traces.
-- Compare uninstrumented execution, JSONL recording, and the proposed buffering path on the same machine and workload.
-- Record throughput, latency percentiles, allocations, bytes written, and dropped-event behavior.
+**Synthetic baseline complete:** [method and results](../benchmarks/results/capture-overhead-2026-12-08.md) compare the uninstrumented operation, synchronous JSONL, and several bounded-queue capacities. This validates the harness and confirms non-zero overhead, but it is not a real application workload and does not justify the default queue size.
+
+- Integrate one maintained SDK workflow with explicit instrumentation, then benchmark that same operation uninstrumented, synchronous JSONL, and bounded capture.
+- Expand representative small, large, concurrent, and failure-heavy cases; record throughput, latency percentiles, allocations, peak memory, bytes written, and dropped-event behavior.
 - Introduce a bounded queue first. Choose a lock-free ring only if the measured contention and ownership model justify its extra complexity.
 
 **Exit gate:** benchmark artifacts include commands, inputs, machine/runtime details, repeated samples, and a correctness check for every captured event.
@@ -72,6 +73,6 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 | Process-state time travel | Not implemented; cursor forks copy event prefixes | Later, through application-owned checkpoints rather than arbitrary process rewind |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |
 | PostgreSQL/Redis production adapters | Not implemented | One adapter at a time after capture semantics and redaction exist |
-| Comparative real-workload benchmarks | Not implemented; the current benchmark is a smoke baseline | Begin alongside the recorder prototype; publish claims only after repeatable results |
+| Comparative real-workload benchmarks | Synthetic capture comparison harness and baseline; no real application workload yet | Integrate one supported SDK workflow before tuning defaults or making claims |
 
 This plan narrows scope deliberately. It avoids promising zero overhead or general-purpose deterministic replay until the project can demonstrate those properties for a specific supported runtime and workload.

@@ -30,3 +30,7 @@ The proposed policy is unsuitable for compliance/audit capture where dropping is
 - Verify loss counters, truncation markers, unmatched operation visibility, close/flush failures, abrupt termination, and partial final lines.
 - Measure event throughput and application latency for representative workloads before setting a default capacity or claiming low overhead.
 - Review privacy/redaction before any payload is enqueued.
+
+## Prototype evidence (2026-12-08)
+
+The synthetic comparison in [the capture benchmark report](../../benchmarks/results/capture-overhead-2026-12-08.md) confirms that the queue reports losses and that a larger queue can complete the tested 1,000-operation burst. At the proposed default of 256 events, the small, failure-heavy, and four-producer cases dropped many records. These short synthetic runs do not justify accepting the default capacity; the ADR remains proposed until a maintained SDK workflow, queue memory, and representative workload have been measured.

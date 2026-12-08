@@ -118,7 +118,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples.
 - `plugins/` — reference source adapter.
 - `docs/` — homepage, protocol profile, ADRs, and requirements audit.
-- `benchmarks/` — reproducible smoke baseline; not evidence of “zero overhead.”
+- `benchmarks/` — reader smoke benchmark, capture comparison harness, and a machine-specific [exploratory baseline](benchmarks/results/capture-overhead-2026-12-08.md); no “zero overhead” claim.
 - `.github/` — CI and contributor templates.
 
 ## Contributing

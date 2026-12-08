@@ -17,3 +17,7 @@ path = "src/bin/chronotrace.rs"
 [[bench]]
 name = "trace_read"
 harness = false
+
+[[bench]]
+name = "capture_overhead"
+harness = false
