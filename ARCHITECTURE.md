@@ -12,6 +12,7 @@ The project builds on the draft Unified Agent Session Specification rather than 
 - `core/src/capture.rs`: opt-in explicit operation wrapper. A bounded MPSC queue feeds one JSONL writer; payloads are omitted, queue overflow is counted, and `close()` reports sink failures and incomplete operations. Dropping without `close()` leaves the trace incomplete.
 - `core/src/bin/chronotrace.rs`: demo, validate, inspect, ordered playback, and terminal navigator commands.
 - `plugins/role-jsonl`: example Rust adapter from a small role/content transcript to canonical message events.
+- `plugins/openai-agents-python`: optional Python `TracingProcessor` that exports safe span lifecycle metadata through bounded JSONL output; it is separate from native session-file import adapters.
 - `sdks/python`, `sdks/typescript`, `sdks/go`: language-native JSONL writers.
 - `examples`: runnable SDK event producers.
 

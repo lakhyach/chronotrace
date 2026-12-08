@@ -55,6 +55,12 @@ class TraceWriter:
             self._stream.close()
         self._closed = True
 
+    def flush(self) -> None:
+        """Flush buffered bytes without closing the trace writer."""
+        if self._closed:
+            raise ValueError("trace writer is closed")
+        self._stream.flush()
+
     def __enter__(self) -> "TraceWriter":
         return self
 

@@ -1,6 +1,6 @@
 # Capture contract (proposal)
 
-**Status:** design proposal with experimental explicit-boundary recorders in Rust and Python on `main`; they are not part of the v0.1.0 release. Python exposes synchronous and asynchronous context managers plus `aclose()` for non-blocking async shutdown; Rust exposes an operation wrapper. Both record metadata only through bounded queues, and neither intercepts application I/O or records/re-executes a running process. Other SDKs continue to write caller-supplied events.
+**Status:** design proposal with experimental explicit-boundary recorders in Rust and Python, plus an optional OpenAI Agents SDK trace processor on `main`; none is part of the v0.1.0 release. Python exposes synchronous and asynchronous context managers plus `aclose()` for non-blocking async shutdown; Rust exposes an operation wrapper. The OpenAI plugin exports SDK span lifecycle metadata through its own bounded queue and excludes payloads and identifiers by default. None of these paths intercepts arbitrary application I/O or records/re-executes a running process. Other SDKs continue to write caller-supplied events.
 
 ## Goals and limits
 
@@ -63,7 +63,7 @@ A successful write means accepted by the configured sink according to its docume
 
 ## Example
 
-The following illustrates shape only. Values are synthetic; the experimental Rust and Python recorders emit this event family, but behavior and stability remain under evaluation.
+The following illustrates shape only. Values are synthetic; the experimental Rust and Python recorders emit this event family, but behavior and stability remain under evaluation. The OpenAI Agents SDK plugin emits its own `chronotrace.openai_agents.*` metadata event family described in its [plugin guide](../plugins/openai-agents-python/README.md).
 
 ```jsonl
 {"type":"chronotrace.capture.started","data":{"capture_id":"cap-example","contract_version":1,"source":"demo-worker","sequence":0}}

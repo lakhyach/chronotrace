@@ -44,10 +44,12 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - A Rust `TraceAdapter` contract and a reference role/content JSONL adapter.
 - An experimental opt-in Rust recorder for explicitly wrapped operation boundaries. It writes metadata-only JSONL through a bounded queue; it does not automatically hook network calls or record payloads by default.
 - An experimental Python `CaptureWriter` for explicit synchronous and asynchronous operation boundaries. Its maintained example wraps a loopback HTTP request and keeps request/response bodies out of the trace.
+- An experimental optional [OpenAI Agents SDK trace processor](plugins/openai-agents-python/README.md) that exports span lifecycle metadata through a bounded writer; prompts, tool payloads, and identifiers are excluded by default.
+- A runnable offline OpenAI Agents SDK example that writes a JSONL trace for the Rust CLI to inspect without an API key.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
 
-The homepage diagram distinguishes available SDKs and outputs from proposed source imports. Claude, Codex, Gemini, and OpenAI cards are roadmap ideas; they are not installed integrations.
+The homepage distinguishes the available-on-main OpenAI Agents SDK processor from proposed native source imports. Claude, Codex, Gemini, and OpenAI trace-file imports remain roadmap ideas; they are not implemented.
 
 Try the capture prototype from the repository root:
 
@@ -136,6 +138,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `core/` — Rust data model, bounded reader, cursor, adapter trait, CLI, and tests.
 - `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples.
 - `plugins/` — reference source adapter.
+- `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol profile, ADRs, and requirements audit.
 - `benchmarks/` — reader smoke benchmark, capture comparison harness, and a machine-specific [exploratory baseline](benchmarks/results/capture-overhead-2026-12-08.md); no “zero overhead” claim.
 - `.github/` — CI and contributor templates.
@@ -152,6 +155,9 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 (cd sdks/go && go test -race ./...)
 python -m unittest discover -s sdks/python/tests
+python -m pip install -e sdks/python
+python -m pip install -e plugins/openai-agents-python
+python -m unittest discover -s plugins/openai-agents-python/tests -v
 (cd sdks/typescript && npm ci && npm run build && npm run example)
 ```
 

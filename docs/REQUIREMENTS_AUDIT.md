@@ -16,8 +16,8 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | Time-travel stepping and local forks | Partial foundation | Cursor navigation and prefix forks are implemented; no process snapshots or execution-state forks are made. |
 | Functional CLI and terminal inspector | Implemented, small surface | Demo, validate, inspect, ordered playback, and line-oriented next/previous/fork navigation are in `core/src/bin/chronotrace.rs`. |
 | Python and TypeScript bindings over FFI/gRPC | Deferred | Python, TypeScript, and Go are independent JSONL writers. They do not call the Rust core over FFI or gRPC. |
-| Strict plugin boundary | Implemented for Rust adapters | `TraceAdapter` is a compile-time Rust trait; `plugins/role-jsonl` is the reference adapter. Dynamic loading and cross-language plugin ABI are deferred. |
-| PostgreSQL, Redis, HTTP, Anthropic, and OpenAI instrumentation | Deferred | No production source adapters are shipped. The homepage labels proposed source imports as planned. |
+| Strict plugin boundary | Implemented for Rust adapters | `TraceAdapter` is a compile-time Rust trait; `plugins/role-jsonl` is the reference adapter. The OpenAI Agents SDK uses its own Python callback interface. Dynamic loading and a shared cross-language plugin ABI are deferred. |
+| PostgreSQL, Redis, HTTP, Anthropic, and OpenAI instrumentation | Partial | An experimental optional OpenAI Agents SDK trace processor is on `main`; it consumes the SDK's callback API, not provider-native files, and is not a production-certified source importer. Other integrations remain deferred. |
 
 ## Repository and community requirements
 
@@ -31,7 +31,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | Bug, feature, and pull request templates; CI | Implemented | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/ci.yml`. |
 | Ten immediately actionable issue drafts by label | Implemented as drafts | `GOOD_FIRST_ISSUES.md`; the drafts are not published GitHub Issues. |
 | Working core, CLI, and SDK-to-reader example | Implemented | Python and TypeScript examples produce JSONL consumed by the Rust CLI; CI exercises the paths. |
-| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. Tests cover prototype capture boundaries, but not production runtime capture, state-machine replay, FFI/gRPC, binary codec, or real source-adapter integration. |
+| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. OpenAI processor tests use the SDK's scripted model without provider requests. Tests do not cover production runtime capture, state-machine replay, FFI/gRPC, binary codecs, or representative real-workload overhead. |
 | No TODOs in core critical path | Verified for v0.1 source | Search the core and plugin source before each release; unfinished capabilities above are explicitly scoped, not hidden behind stubs. |
 
 ## Repository tree
@@ -44,6 +44,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 ├── docs/                    homepage, protocol, ADRs, requirements audit
 ├── examples/                Python and TypeScript event writers
 ├── plugins/role-jsonl/       compile-time Rust adapter example
+├── plugins/openai-agents-python/ optional SDK trace processor
 ├── sdks/go/                 Go JSONL writer and race test
 ├── sdks/python/             Python writers, explicit capture prototype, and tests
 ├── sdks/typescript/         TypeScript writer and lockfile
@@ -53,7 +54,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 └── README.md
 ```
 
-There is no general runtime, FFI, or process-replay subsystem in v0.1; the explicit capture modules are experimental prototypes outside the release. The only plugin shipped is an example adapter, and the only trace storage format is JSON/JSONL.
+There is no general runtime, FFI, or process-replay subsystem in v0.1; the explicit capture modules and OpenAI processor are experimental prototypes outside the release. JSON/JSONL remains the only trace storage format.
 
 The staged implementation recommendation and exit criteria for deferred runtime capabilities are maintained in [the runtime roadmap](ROADMAP.md). The project should not describe the full original debugger concept as implemented until each capability has evidence at its stated scope.
 
