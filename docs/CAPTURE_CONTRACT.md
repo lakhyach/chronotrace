@@ -1,10 +1,10 @@
 # Capture contract (proposal)
 
-**Status:** design proposal for review. This document describes a future opt-in recorder; it does not describe a capability implemented by ChronoTrace v0.1.0. The current SDKs write caller-supplied events, and the Rust CLI reads recorded JSON/JSONL. No component currently intercepts application I/O or records a running process.
+**Status:** design proposal with an experimental Rust prototype on `main`; the prototype is not part of the v0.1.0 release. Current SDKs still write caller-supplied events. The Rust module records explicit operation boundaries only; no component intercepts application I/O or records/re-executes a running process.
 
 ## Goals and limits
 
-The first recorder should capture explicit operation boundaries from one supported workflow and produce ordinary ChronoTrace JSONL that the existing reader can inspect. It must preserve the source event data it is given, make losses visible, and avoid changing the application result when capture fails under the default debugging policy.
+The first recorder captures explicit operation boundaries from one supported workflow and produces ordinary ChronoTrace JSONL that the existing reader can inspect. The prototype records metadata only, makes queue losses visible, and returns the application's result unchanged when capture fails under the default debugging policy.
 
 A capture is an evidence log, not a promise that the application can be replayed. It does not observe arbitrary system calls, thread schedules, or external state. Re-execution requires a separately specified harness and deterministic boundary.
 
@@ -27,7 +27,7 @@ Every record remains a JSON object with the existing canonical envelope:
 | `chronotrace.capture.truncated` | Recorder could not preserve one or more events | `capture_id`, `source`, `sequence`, `dropped_count`, `reason` |
 | `chronotrace.capture.closed` | Recorder closed normally | `capture_id`, `source`, `sequence`, `complete` |
 
-`capture_id` identifies one recorder session. `operation_id` correlates the start with its terminal event. Generate each once per capture/operation using an identifier source that does not depend on wall-clock time; never derive IDs from secrets or payload content. These identifiers are recorder metadata, not source-native IDs. When a source already supplies a stable operation ID, retain it as a separate source field rather than overwriting it.
+`capture_id` identifies one recorder session. In the current prototype, the caller supplies it and must keep it unique for its capture scope; `operation_id` is generated once per operation from a per-recorder counter. A future API may generate capture IDs, but it must not depend on wall-clock time or payload content. These identifiers are recorder metadata, not source-native IDs. When a source already supplies a stable operation ID, retain it as a separate source field rather than overwriting it.
 
 `sequence` is a non-negative integer, strictly increasing within one `capture_id` and `source`. It expresses the order in which the recorder writer persisted accepted records for that source only. It does not establish a global order across processes, prove causality, or replace a source-native sequence. Keep native sequence values in their original fields. Dropped enqueue attempts do not receive a persisted sequence; the truncation record and drop counter are authoritative loss signals. A future contract revision may define explicit `parent_operation_id` links; until then, do not infer parentage from adjacency or timestamps.
 
@@ -76,4 +76,4 @@ A trace with dropped events would include a `chronotrace.capture.truncated` reco
 
 This proposal uses `contract_version: 1` inside ChronoTrace capture events. Changes to required fields or their semantics need a versioned compatibility decision. The events remain readable as ordinary JSONL even when an older reader does not understand the capture-specific types.
 
-Before implementing a recorder, review this proposal and [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), then accept or revise the ADR using prototype evidence. Implement one opt-in workflow, produce sanitized fixtures, and verify with the current Rust CLI that drop counts, unmatched operations, truncation, partial final lines, and close errors are visible. Only after that vertical slice should the project compare buffering and storage formats.
+Before treating the prototype as stable, review this proposal and [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), then accept or revise the ADR using workload evidence. Expand the workflow only after verifying with the Rust CLI that drop counts, unmatched operations, truncation, partial final lines, and close errors are visible. Only after that vertical slice should the project compare buffering and storage formats.

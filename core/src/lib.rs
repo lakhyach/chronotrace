@@ -3,6 +3,8 @@ use std::error::Error;
 use std::fmt;
 use std::io::{self, Write};
 
+pub mod capture;
+
 pub const UAS_FORMAT_VERSION: u64 = 1;
 pub const MAX_TRACE_BYTES: usize = 256 * 1024 * 1024;
 pub const MAX_EVENT_BYTES: usize = 16 * 1024 * 1024;

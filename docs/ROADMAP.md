@@ -12,12 +12,11 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 1. Define the capture contract
 
-**Design drafts complete:** [capture contract proposal](CAPTURE_CONTRACT.md) specifies the event envelope, identity and ordering, clocks, partial traces, privacy defaults, and failure visibility. [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md) proposes bounded queue, loss, and flush semantics. Both remain proposals; no capture runtime is implemented.
+**Prototype implemented:** the Rust [capture module](../core/src/capture.rs) records explicit operation boundaries with metadata-only events, a bounded queue, and visible truncation on overflow. The [capture contract](CAPTURE_CONTRACT.md) specifies the envelope, ordering, clocks, privacy defaults, and loss behavior. [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md) remains proposed pending broader workload and durability evidence.
 
-- Validate and accept or revise the proposals using a small slow-sink/full-queue prototype before starting the recorder.
-- Define redaction controls and document that prompts, responses, queries, and tool arguments may contain secrets or personal data.
-- Add a recorder API that accepts explicit request/result/error events and writes through the existing JSONL format.
-- Start with one instrumented SDK or workflow. Do not claim automatic capture of arbitrary network I/O, operating-system time, or scheduler decisions.
+- Keep payloads excluded until field allowlists and redaction controls are designed for the first real integration.
+- Review and accept or revise the queue/durability proposal after representative workload measurements; the current default capacity is only a prototype setting.
+- Add one real, explicit, opt-in operation boundary and sanitized fixture. Do not claim automatic capture of arbitrary network I/O, operating-system time, or scheduler decisions.
 
 **Exit gate:** captured fixtures can be validated and inspected by the current Rust CLI, and failure/overflow behavior is observable.
 
@@ -64,11 +63,11 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ## Capability status
 
-| Capability | v0.1.0 status | Recommended timing |
+| Capability | Current status | Recommended timing |
 | --- | --- | --- |
-| Live nondeterministic event capture | Not implemented; writers accept caller-supplied events | Start after the capture contract and privacy model |
+| Live nondeterministic event capture | Experimental explicit-boundary Rust prototype; no automatic hooks or payload capture | Validate with one real, opt-in workflow |
 | Compact binary traces | Not implemented; JSONL is the current format | After measurements demonstrate a size or speed need |
-| Lock-free ring buffer | Not implemented; no capture queue exists | Only after measuring a bounded queue under real contention |
+| Lock-free ring buffer | Not implemented; the prototype uses a bounded synchronous channel | Only after measuring a bounded queue under real contention |
 | Deterministic application re-execution | Not implemented; `replay` walks recorded events | After a supported runtime harness defines deterministic boundaries |
 | Process-state time travel | Not implemented; cursor forks copy event prefixes | Later, through application-owned checkpoints rather than arbitrary process rewind |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |

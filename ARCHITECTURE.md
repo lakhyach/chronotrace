@@ -8,7 +8,8 @@ The project builds on the draft Unified Agent Session Specification rather than 
 
 ## Components
 
-- `core`: bounded JSON/JSONL parser, event/header validation, writer, `TraceAdapter` trait, and replay cursor.
+- `core`: bounded JSON/JSONL parser, event/header validation, writer, `TraceAdapter` trait, replay cursor, and the experimental `capture` module.
+- `core/src/capture.rs`: opt-in explicit operation wrapper. A bounded MPSC queue feeds one JSONL writer; payloads are omitted, queue overflow is counted, and `close()` reports sink failures and incomplete operations. Dropping without `close()` leaves the trace incomplete.
 - `core/src/bin/chronotrace.rs`: demo, validate, inspect, ordered playback, and terminal navigator commands.
 - `plugins/role-jsonl`: example Rust adapter from a small role/content transcript to canonical message events.
 - `sdks/python`, `sdks/typescript`, `sdks/go`: language-native JSONL writers.
@@ -31,6 +32,8 @@ sequenceDiagram
   Core-->>CLI: original ordered events
 ```
 
+The capture prototype is a separate opt-in path: an application wraps a specific operation with `CaptureRecorder::record_operation`, which emits metadata-only start and terminal events. It does not intercept network, clock, scheduler, or model-provider activity. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [capture example](core/examples/capture_workflow.rs).
+
 ## Invariants
 
 1. Every canonical event has a non-empty string `type` and object `data`.
@@ -39,6 +42,7 @@ sequenceDiagram
 4. Native extension fields remain present in the parsed JSON value.
 5. The core bounds traces to 256 MiB and individual events to 16 MiB.
 6. Replay cursors clone their event data; forks contain only the consumed prefix and start at position zero.
+7. Capture producers never wait for sink I/O; a bounded queue drops newest records on overflow and makes loss visible on orderly close.
 
 ## Plugin contract
 

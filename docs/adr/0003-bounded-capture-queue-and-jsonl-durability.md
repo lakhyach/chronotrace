@@ -9,7 +9,7 @@ The first recorder must not let storage latency change an instrumented operation
 
 ## Decision proposal
 
-1. Use a bounded multi-producer, single-writer queue for the first asynchronous recorder. The writer task owns event serialization and file I/O. The capacity is explicit and configurable, with a conservative default chosen and documented by the implementation.
+1. Use a bounded multi-producer, single-writer queue for the first asynchronous recorder. The writer task owns event serialization and file I/O. The experimental prototype uses an explicit, configurable default capacity of 256 records; this is a starting value, not a performance-tuned recommendation, and must be revisited with workload measurements.
 2. Producers use a non-blocking enqueue. If the queue is full, drop the newest event and increment a per-capture loss counter. The writer assigns `sequence` to accepted records in the order they are persisted; dropped enqueue attempts do not consume sequence values, so the truncation record and loss counter—not sequence gaps—signal loss. Do not wait indefinitely or allocate an overflow queue.
 3. On orderly close, stop accepting events, drain accepted records, append `chronotrace.capture.truncated` if the loss counter is nonzero, append `chronotrace.capture.closed` with `complete: false` when any event was lost, then flush. If there was no loss and all writes succeed, close with `complete: true`.
 4. On serialization or sink failure, record the failure in the recorder result/counters and make a best-effort incomplete marker only if the sink remains usable. Do not replace the instrumented operation's result/error in the default fail-open mode. Return close/flush failure to the caller.

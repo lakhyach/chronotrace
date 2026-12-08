@@ -42,10 +42,20 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - CLI commands for sample creation, validation, inspection, ordered playback, cursor stepping, and prefix forks.
 - Python, TypeScript, and Go writers that emit JSON Lines events and preserve caller-supplied event data.
 - A Rust `TraceAdapter` contract and a reference role/content JSONL adapter.
+- An experimental opt-in Rust recorder for explicitly wrapped operation boundaries. It writes metadata-only JSONL through a bounded queue; it does not hook network calls or record payloads by default.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
 
 The homepage diagram distinguishes available SDKs and outputs from proposed source imports. Claude, Codex, Gemini, and OpenAI cards are roadmap ideas; they are not installed integrations.
+
+Try the capture prototype from the repository root:
+
+```sh
+cargo run -p chronotrace-core --example capture_workflow -- capture.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
+```
+
+The example wraps one explicit simulated tool call. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. This prototype is not included in the v0.1.0 release and does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
 
 ## SDK examples
 
@@ -131,6 +141,7 @@ python -m unittest discover -s sdks/python/tests
 - [x] Rust reader, validation, inspection, playback, stepping, and prefix fork.
 - [x] Python, TypeScript, and Go JSONL writers.
 - [x] Reference adapter and scoped UAS v1 header check.
+- [x] Experimental explicit-boundary Rust capture prototype with bounded buffering and visible loss.
 - [x] CI examples that feed SDK output into the Rust CLI.
 - [ ] Requirement-mapped compatibility and conformance reports for a stated scope.
 - [ ] Versioned source import adapters for agent session formats.
@@ -140,7 +151,7 @@ python -m unittest discover -s sdks/python/tests
 
 The original concept proposed deterministic application replay, binary traces, lock-free capture, native FFI/gRPC, and a general-purpose time-travel debugger. Those are future research areas, not v0.1 features. The current code does not promise zero overhead or deterministic execution replay.
 
-See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctness gates, and current status of these systems. The [capture contract proposal](docs/CAPTURE_CONTRACT.md) defines a reviewable target for opt-in instrumentation, including event identity, ordering, privacy defaults, and visible capture loss. [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md) proposes bounded queue and flush semantics. Both documents are proposals; prototype evidence and one end-to-end instrumented workflow must come before performance choices such as a binary format or lock-free queue.
+See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctness gates, and current status of these systems. The [capture contract](docs/CAPTURE_CONTRACT.md) defines event identity, ordering, privacy defaults, and visible capture loss. [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md) proposes queue and flush semantics and remains open pending broader workload evidence. The current recorder is only an experimental explicit-boundary prototype; performance choices such as a binary format or lock-free queue still need measurements.
 
 ## Discovery and community
 
