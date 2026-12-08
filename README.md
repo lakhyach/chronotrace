@@ -140,7 +140,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples.
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
-- `docs/` — homepage, protocol profile, ADRs, and requirements audit.
+- `docs/` — homepage, protocol and capture profiles, replay-boundary proposal, ADRs, and requirements audit.
 - `benchmarks/` — reader smoke benchmark, capture comparison harness, a provider-free [OpenAI Agents SDK tool-workflow comparison](benchmarks/results/openai-agents-scripted-2026-12-08.md), and a five-pair [live-provider workflow report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md). The live example is synthetic; no representative production workload results or general “zero overhead” claims are published.
 - `.github/` — CI and contributor templates.
 

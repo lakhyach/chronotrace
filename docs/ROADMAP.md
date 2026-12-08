@@ -47,9 +47,11 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 4. Build replay for a declared execution boundary
 
+- **Boundary contract proposed:** [Replay contract](REPLAY_CONTRACT.md) scopes a first Python test-harness slice to explicitly wrapped function/tool calls, allowlisted fixture fields, and substituted responses. It excludes provider requests, arbitrary I/O, scheduler behavior, and process rewind. No replay implementation is claimed yet.
 - Replay recorded inputs into a controlled application harness with explicit clock and network substitutes.
 - Define which sources are deterministic, mocked, or unsupported, and how divergence is reported.
 - Treat deterministic re-execution as language/runtime-specific. A generic trace cursor cannot recreate an arbitrary asynchronous microservice.
+- Keep replay fixture payloads opt-in and separate from the existing metadata-only default. Require allowlists and redaction before any serialized or queued payload.
 
 **Exit gate:** the same fixture produces the same declared outputs repeatedly, with divergence tests and clear unsupported-operation behavior.
 
