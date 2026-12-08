@@ -21,7 +21,7 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Keep routed connectors visible in the gaps between panels. */
 .flow-wires{z-index:2;pointer-events:none}.flow-column,.flow-branches{position:relative;z-index:1}
-.route-planned{stroke:var(--green);stroke-dasharray:5 5;opacity:.9}
+.route-planned{stroke:#e2eee6;stroke-dasharray:none;opacity:1}
 
 /* On stacked screens, use vertical flow markers instead of desktop coordinates. */
 @media(max-width:600px){
