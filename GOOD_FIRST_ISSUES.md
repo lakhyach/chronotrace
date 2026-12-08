@@ -1,38 +1,23 @@
-# Contributor issue drafts
+# Contributor issue drafts and live entry points
 
-These are copy-ready issue drafts for the public repository. Confirm the current UAS/source-format versions and create the suggested labels before publishing. Keep sample traces synthetic or scrubbed of prompts, credentials, and personal data.
+The first four entries below are now published as GitHub Issues. Check an issue is still open before claiming it needs help. Remaining entries are draft ideas; confirm source-format versions and current code before publishing them. Keep sample traces synthetic or scrubbed of prompts, credentials, and personal data.
+
+## Published issues
+
+- [#1 — Add edge-case tests for empty and whitespace-only traces](https://github.com/lakhyach/chronotrace/issues/1) · `good first issue`, `tests`
+- [#2 — Test CLI errors and non-zero process exit codes](https://github.com/lakhyach/chronotrace/issues/2) · `good first issue`, `tests`, `cli`
+- [#3 — Add exact event-type filtering to `chronotrace inspect`](https://github.com/lakhyach/chronotrace/issues/3) · `help wanted`, `cli`, `enhancement`
+- [#4 — Design an indexed reader for large JSONL traces](https://github.com/lakhyach/chronotrace/issues/4) · `hardcore-systems`, `help wanted`, `performance`
+
+## Draft issues to validate before publishing
 
 ## good first issue
 
-### 1. Define empty and whitespace-only trace behavior
+### Python setup documentation
 
-**Labels:** `good first issue`, `tests`
+**Suggested labels:** `good first issue`, `documentation`
 
-`Trace::parse` currently accepts an empty input and skips blank JSONL lines, but those edge cases do not have dedicated tests. Specify the intended contract and lock it down with fixtures.
-
-**Acceptance criteria**
-
-- Cover empty bytes, whitespace-only input, an empty JSON array, blank lines between valid JSONL events, and a final JSONL record without a trailing newline.
-- Assert accepted inputs produce zero or the expected number of events, in order.
-- Document the behavior in `docs/PROTOCOL.md`.
-
-### 2. Cover CLI argument and file errors
-
-**Labels:** `good first issue`, `tests`
-
-Add integration tests for the user-visible `chronotrace` command so malformed invocations and missing files return clear diagnostics and a failing process status.
-
-**Acceptance criteria**
-
-- Cover no command, an unknown command, missing command arguments, and a nonexistent trace path.
-- Assert stdout/stderr and exit codes without depending on platform-specific absolute paths.
-- Keep valid-command behavior covered by the existing CLI tests.
-
-### 3. Add tested Python setup instructions for Windows and Linux
-
-**Labels:** `good first issue`, `documentation`
-
-Document a clean editable install for the Python writer in a new virtual environment. Include both PowerShell and POSIX activation/command syntax so users do not need a preconfigured global Python.
+Improve the Python writer's setup docs with exact Windows PowerShell and POSIX commands from a clean clone. The README has a general virtual-environment flow already, so first determine what remains unclear and avoid duplicating it.
 
 **Acceptance criteria**
 
@@ -40,19 +25,6 @@ Document a clean editable install for the Python writer in a new virtual environ
 - Install `sdks/python` in editable mode and run the example.
 - Validate the generated JSONL with the Rust CLI.
 - Record the exact tested commands in the README or SDK documentation.
-
-### 4. Add an exact event-type filter to inspection
-
-**Labels:** `good first issue`, `help wanted`, `cli`
-
-Add an optional event-type filter to `chronotrace inspect` (for example, `--type tool.call`). The filter should only affect displayed rows; it must not rewrite, sort, or mutate trace data.
-
-**Acceptance criteria**
-
-- Preserve current output when no filter is supplied.
-- Match event types exactly and support repeated `--type` values if that makes the CLI clearer.
-- Test matching, no matches, and malformed arguments.
-- Document the option in `--help` and the README.
 
 ## help wanted
 
@@ -95,17 +67,17 @@ Add `chronotrace types <trace>` to summarize observed event types and counts. Th
 - Test known, unknown, empty, and mixed event sets.
 - Document that counts describe the supplied trace, not a conformance result.
 
-### 8. Add cross-language writer fixture checks
+### 8. Add CI validation for Go writer output
 
 **Labels:** `help wanted`, `sdk`, `ci`
 
-Give the Rust reader a stable fixture from each SDK writer. The current examples are useful smoke tests; this issue adds fixtures that make envelope and metadata drift easier to catch.
+The Python and TypeScript examples are inspected by the Rust CLI in CI. Add the missing Go writer-to-reader validation path and a stable synthetic fixture so that Go envelope drift is caught as well.
 
 **Acceptance criteria**
 
-- Produce a small synthetic trace with Python, TypeScript, and Go.
-- Validate each output with the Rust CLI in CI.
-- Compare the canonical event fields while allowing documented language-specific JSON serialization differences.
+- Produce a small synthetic Go trace in the existing CI workflow.
+- Validate its output with the Rust CLI.
+- Compare canonical event fields while allowing documented JSON serialization differences.
 - Keep credentials and live model/API calls out of the test suite.
 
 ## hardcore-systems

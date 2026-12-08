@@ -20,11 +20,11 @@ No approved social posts or house-style samples were found in the repository. Tr
 
 ## Channel order
 
-1. **GitHub repository and Discussions:** the durable home for docs, focused issue reports, adapter requests, and contribution review. Publish a small set of verified, self-contained issue drafts so a newcomer can act without guessing. Ask for concrete format feedback, never engagement metrics.
+1. **GitHub repository and Discussions:** the durable home for docs, focused issue reports, adapter requests, and contribution review. Four verified issues are live now; maintain the issue list and answer with concrete next steps. Ask for format feedback, never engagement metrics.
 2. **Personal technical writing:** publish a walkthrough that shows one synthetic trace created by an SDK and inspected by the Rust CLI. Include the input, output, limits, and a link to the exact release/commit. This is the strongest reusable asset for search and community sharing.
 3. **Existing professional network:** share the walkthrough on the maintainer's own account only where they already take part. Tailor the context to the audience and answer follow-up questions.
 4. **Hacker News:** only submit when the work is independently interesting to that audience and the author can participate. Follow the [Hacker News guidelines](https://news.ycombinator.com/newsguidelines.html); do not ask for votes or comments. The author must write the submission and comments personally. This document intentionally does not provide generated HN post copy.
-5. **Reddit:** find a community whose current rules allow the topic, read and participate before promoting, and ask moderators first where required. Reddit's [organic community guidance](https://redditinc.com/hubfs/Reddit%20Inc/Content/Reddit%20Pros%20organic%20playbook.pdf#page=9) recommends learning norms, contributing first, posting sparingly, and avoiding spam.
+5. **Reddit:** r/LLMDevs is the current candidate. Its [moderator announcement](https://www.reddit.com/r/LLMDevs/comments/1mvuw5x/community_rule_update_clarifying_our/) permits sharing free open-source projects and prohibits disguised marketing. The author should disclose their connection and ask a concrete technical question. Do not post to r/opensource: its [recent moderator announcement](https://www.reddit.com/r/opensource/comments/1xelcuf/your_tokens_arent_valuable_no_more_ai/) says projects intended for AI are unwelcome. Recheck community rules before posting. Reddit's [organic community guidance](https://redditinc.com/hubfs/Reddit%20Inc/Content/Reddit%20Pros%20organic%20playbook.pdf#page=9) recommends learning norms, contributing first, posting sparingly, and avoiding spam.
 
 Do not cross-post identical promotional copy everywhere. Do not buy engagement, coordinate artificial stars, or promise Discover placement.
 
@@ -32,9 +32,9 @@ Do not cross-post identical promotional copy everywhere. Do not buy engagement, 
 
 Rewrite this in the maintainer's own voice and add a real observation from the walkthrough before publishing:
 
-> ChronoTrace v0.1 is an early interoperability toolkit for agent-session traces. Python, TypeScript, and Go writers produce inspectable JSONL, and the Rust CLI validates and navigates recorded events. It does not replay application execution. [After recording the terminal walkthrough: add one observed detail about what the trace showed.] Which session-export format would be most useful to support next? [Add a link to the reviewed issue or Discussion, once it exists.]
+> **Project maintainer disclosure:** ChronoTrace v0.1 is an early interoperability toolkit for agent-session traces. Python, TypeScript, and Go writers produce inspectable JSONL, and the Rust CLI validates and navigates recorded events. It does not replay application execution. I’m looking for feedback on the exchange format and on which documented session-export format would be the best next adapter. The current scoped contributions are listed at https://github.com/lakhyach/chronotrace/issues. [Add a concrete observation from the terminal demo after recording it.]
 
-Do not publish the draft until the terminal recording exists, the maintainer has rewritten it in their own voice, and the linked issue or Discussion has been created and checked for duplicates.
+Before sharing, the maintainer should add a concrete observation from the terminal demo and confirm the destination community's current post format. Do not cross-post this verbatim.
 
 ## Measure useful adoption
 

@@ -15,15 +15,15 @@ This is the maintainer's source of truth for launch readiness. Update status fro
 CI snapshot checked 2026-12-08. The implementation revision covered by run #42 was `002cd4128d99ebcdf9eb75a33cd97fcc43406f09` (`test(python): guard replay integration against live fallback`); the subsequent `1a1ddfd` update changed documentation only.
 
 - [x] Rust/Linux, Rust/Windows, Go, Python, and TypeScript jobs passed on [CI run #42](https://github.com/lakhyach/chronotrace/actions/runs/48103070853).
-- [ ] Rust/macOS job was canceled on run #42; a retry has been requested. Recheck the Actions run before claiming the full matrix is green.
-- [x] GitHub reports zero open issues. Ten scoped issue drafts are in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md), but none are public entry points until reviewed and published.
+- [ ] Rust/macOS job was canceled on run #42, so that workflow concluded as failed even though Linux, Windows, and SDK jobs passed. No successful rerun is recorded; get a green macOS run before claiming the full matrix is green.
+- [x] Four verified contributor issues are public: [#1](https://github.com/lakhyach/chronotrace/issues/1), [#2](https://github.com/lakhyach/chronotrace/issues/2), [#3](https://github.com/lakhyach/chronotrace/issues/3), and [#4](https://github.com/lakhyach/chronotrace/issues/4). Remaining drafts are tracked in [`GOOD_FIRST_ISSUES.md`](GOOD_FIRST_ISSUES.md).
 - [x] The v0.1.0 release is source-only. Users building the CLI need Rust; Python and TypeScript writers are available as SDKs.
 - [ ] Capture a concise, real terminal walkthrough showing an SDK-created trace being inspected by the Rust CLI. The existing homepage walkthrough is a product-site recording, not a substitute for this terminal proof.
 
 ## Contributor activation
 
-- [ ] Recheck the ten issue drafts against `main`, create only issues with current, testable acceptance criteria, and apply the existing labels.
-- [ ] Once issues exist, pin one format-feedback issue and open a separate adapter-request Discussion with a clear question and example fixture.
+- [x] Recheck the issue set against `main` and publish four scoped issues with the configured labels.
+- [ ] Pin a format-feedback issue and open a separate adapter-request Discussion with a clear question and example fixture.
 - [ ] Add a short maintainer note to the Discussions welcome category with scope, response expectations, and how to share sanitized traces.
 - [ ] Review first-time issues and pull requests promptly; respond with a reproduction request, a decision, or a concrete next step.
 - [ ] Ask a small number of relevant agent-framework and tracing maintainers for specific interoperability feedback after preparing the reproducible demo. Do not mass-message or ask for stars.
@@ -34,6 +34,8 @@ Use [`docs/COMMUNITY_GROWTH.md`](docs/COMMUNITY_GROWTH.md) for channel-specific 
 
 - [ ] Publish a technically useful walkthrough from the maintainer's own experience, with an honest description of the v0.1 scope and a link to the source.
 - [ ] Share it on one or two relevant channels where the maintainer already participates; adapt it to each community's rules and context.
+- [ ] Do not promote ChronoTrace in r/opensource under its current moderator announcement: projects intended for AI are excluded. r/LLMDevs is a better fit; its moderator post permits free open-source project sharing, while banning disguised advertising. Recheck the community's rules at posting time.
+- [ ] Hacker News requires the author to write the submission and comments personally; do not use assistant-generated post or comment text there.
 - [ ] Before posting on Hacker News or Reddit, read current rules and norms. Hacker News submissions and comments must be written by the human author, not generated for them. Reddit communities may require moderator approval for project posts.
 - [ ] Do not request or coordinate stars, votes, comments, follows, or forks. Invite independent evaluation and specific technical feedback instead.
 - [ ] Review GitHub traffic, clone/referrer data, Search Console impressions/clicks, first successful quickstarts, and contributor conversations monthly. Do not add invasive tracking to the public site just to optimize vanity metrics.
