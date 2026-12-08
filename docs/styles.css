@@ -42,6 +42,7 @@
   50%{transform:translate3d(-8px,12px,0) rotate(-6deg) scale(.96);opacity:.95}
 }
 .route-head{fill:none;stroke:#e2eee6;stroke-width:2.3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+.nav .button:hover,.nav .button:focus-visible{color:#04150b;filter:brightness(1.12)}
 @media(prefers-reduced-motion:reduce){
   .hex-one,.hex-two{animation:none;transform:none;opacity:.82;will-change:auto}
 }

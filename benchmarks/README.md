@@ -44,3 +44,16 @@ python benchmarks/openai_agents_processor.py --iterations 100 --samples 5 --warm
 It compares the same OpenAI Agents SDK workflow with tracing disabled and with the ChronoTrace processor installed. The workflow makes two scripted model turns around one real SDK tool dispatch and a deterministic local tool function. `ScriptedModel` makes no provider calls. The harness reports per-workflow p50/p95/p99 latency, throughput, trace bytes/events, queue drops, completeness, and a separate peak `tracemalloc` profile. It verifies the returned answer, expected trace count, matching span starts/completions, no drops, and absence of prompt, tool-key, and result content in the trace. Processor construction and installation cost are outside the timed region.
 
 This is a controlled SDK-path diagnostic, not a representative application workload or a claim about provider-backed agents. Its short deterministic operations are sensitive to scheduler and machine noise; interpret small apparent gains or losses as noise until the same run is measured in a maintained agent service with capture disabled and enabled. This benchmark does not close the real-workload gate in [the roadmap](../docs/ROADMAP.md).
+
+## Live OpenAI Agents provider comparison
+
+`openai_agents_provider.py` runs the same one-turn OpenAI Agents SDK request with tracing disabled and with the ChronoTrace processor. It verifies that captured events close cleanly, no events are dropped, and the prompt is absent from the JSONL output. Provider outputs are never written to the result file.
+
+This is opt-in because every iteration makes two live provider requests and may incur usage charges. It is a provider-backed SDK integration check, not a representative application workload: it does not include application tools, persistence, retries, or real user traffic. Do not compare results from different models, providers, or machines as if they were controlled overhead measurements.
+
+```powershell
+$env:OPENAI_API_KEY = "<your-key>"
+python benchmarks/openai_agents_provider.py --iterations 5 --model YOUR_MODEL_ID --output provider-result.json
+```
+
+The command is deliberately excluded from CI. Store the generated artifact only after reviewing it for environment details and sharing permissions. The result includes latency, written bytes, lifecycle counts, drop count, model name, and runtime/platform details, but not prompts or model responses.
