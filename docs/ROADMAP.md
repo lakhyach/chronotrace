@@ -47,13 +47,13 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 4. Build replay for a declared execution boundary
 
-- **Experimental Python fixture slice implemented:** [Replay contract](REPLAY_CONTRACT.md) documents the current `ReplayRecorder` and `ReplaySession`; [`replay_boundary.py`](../examples/python/replay_boundary.py) records and replays a synthetic local tool through an injected boundary. It records only caller-allowlisted top-level scalar fields, rejects undeclared/nested values, bounds fixture size, validates complete ordered fixtures, checks requests, and has no network fallback. Python regression tests exercise the fixture API, while the repository workflow compiles the runnable example. This is not a stable format and does not replay an application by itself.
+- **Controlled harness slice implemented:** [Replay contract](REPLAY_CONTRACT.md) documents the current `ReplayRecorder` and `ReplaySession`; [`replay_boundary.py`](../examples/python/replay_boundary.py) records and replays a synthetic local tool with an injected fixed clock. The harness compares the same declared output after replay. It records only caller-allowlisted top-level scalar fields, rejects undeclared/nested values, bounds fixture size, validates complete ordered fixtures, checks requests, and has no network fallback. Python regression tests cover repeated outputs, clock injection, ordering, divergence, incomplete/corrupt fixtures, and size limits. The format remains experimental and does not replay an application by itself.
 - Replay recorded inputs into a controlled application harness with explicit clock and network substitutes.
 - Define which sources are deterministic, mocked, or unsupported, and how divergence is reported.
 - Treat deterministic re-execution as language/runtime-specific. A generic trace cursor cannot recreate an arbitrary asynchronous microservice.
 - Keep replay fixture payloads opt-in and separate from the existing metadata-only default. Require allowlists and redaction before any serialized or queued payload.
 
-**Exit gate remains open:** the current SDK tests cover ordered substitution and fixture failures, but a maintained app harness, injected clock, redaction policy, broader malformed-input coverage, and explicit undeclared-I/O fail-closed test are still required.
+**Exit gate remains open:** before broader use, add an explicit redaction policy and fail-closed tests at each supported application integration point. The current boundary API cannot sandbox unrelated I/O elsewhere in an application, and synthetic fixtures do not establish compatibility with a real user workflow.
 
 ### 5. Add snapshots only through an application contract
 

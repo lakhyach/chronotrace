@@ -6,7 +6,7 @@ ChronoTrace currently preserves event metadata and intentionally omits model pro
 
 ## Initial supported boundary
 
-The implemented slice supports an explicitly named Python function or agent tool boundary inside a local test harness. The application owner records the request and response at that boundary. During replay the harness substitutes the recorded response while application code around it runs again.
+The implemented slice supports an explicitly named Python function or agent tool boundary inside a local test harness. The application owner records the request and response at that boundary. During replay the harness substitutes the recorded response while application code around it runs again. The maintained example injects a fixed clock and checks that the same application output is produced repeatedly.
 
 The first target will not replay provider requests, arbitrary HTTP traffic, operating-system calls, thread scheduling, wall-clock reads, database state, or a whole service process. The OpenAI Agents provider benchmark is not a replay fixture: its model request and response are not stored.
 
@@ -52,7 +52,7 @@ Before calling the first replay slice complete, the implementation must provide:
 
 1. A stable Python boundary adapter with payload capture disabled unless the caller supplies an explicit allowlist and redaction policy.
 2. A synthetic JSONL fixture that is consumed without provider or network access.
-3. Repeated application-harness runs that produce the same declared output and consume every exchange exactly once.
+3. Repeated application-harness runs that produce the same declared output and consume every exchange exactly once. The example currently demonstrates this narrow condition with a fixed injected clock.
 4. Tests for request divergence, extra and missing calls, unsupported versions, malformed/truncated files, incomplete captures, size limits, and redaction failure.
 5. An integration test proving undeclared external calls cannot fall through to a live dependency.
 6. Documentation that distinguishes boundary replay from process rewind and general deterministic execution.

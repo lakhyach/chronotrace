@@ -6,6 +6,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chronotrace import (  # noqa: E402
@@ -244,6 +245,48 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(result, {"available": 17})
         self.assertEqual(session.remaining, 0)
 
+    def test_replay_harness_repeats_with_an_injected_clock_and_no_live_fallback(self):
+        fixed_time = "2030-01-02T03:04:05Z"
+        output = io.BytesIO()
+        allowlist = self.ALLOWLIST
+        live_calls = []
+
+        def live_lookup(sku: str) -> dict[str, int]:
+            live_calls.append(sku)
+            return {"available": 17}
+
+        with ReplayRecorder(output, allowlist=allowlist) as recorder:
+            response = live_lookup("CT-42")
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, response)
+
+        recorded_output = {"sku": "CT-42", **response, "observed_at": fixed_time}
+        live_calls.clear()
+        replay_outputs = []
+        for _ in range(2):
+            session = ReplaySession.from_bytes(output.getvalue(), allowlist=allowlist)
+            tool_result = session.call("inventory.lookup", {"sku": "CT-42"})
+            replay_outputs.append(
+                {"sku": "CT-42", **tool_result, "observed_at": fixed_time}
+            )
+            session.finish()
+
+        self.assertEqual(replay_outputs, [recorded_output, recorded_output])
+        self.assertEqual(live_calls, [])
+
+    def test_rejects_out_of_order_boundary_calls(self):
+        allowlist = {
+            **self.ALLOWLIST,
+            "inventory.reserve": {"request": ("sku",), "response": ("reserved",)},
+        }
+        output = io.BytesIO()
+        with ReplayRecorder(output, allowlist=allowlist) as recorder:
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+            recorder.record("inventory.reserve", {"sku": "CT-42"}, {"reserved": True})
+        session = ReplaySession.from_bytes(output.getvalue(), allowlist=allowlist)
+        with self.assertRaises(ReplayDivergenceError):
+            session.call("inventory.reserve", {"sku": "CT-42"})
+        self.assertEqual(session.remaining, 2)
+
     def test_round_trips_a_local_fixture_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "replay.jsonl"
@@ -302,6 +345,17 @@ class ReplayTests(unittest.TestCase):
         )
         with self.assertRaises(ReplayFixtureError):
             ReplaySession.from_bytes(duplicate_key, allowlist=self.ALLOWLIST)
+        bad_sequence = fixture.replace(b'"sequence":0', b'"sequence":2', 1)
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(bad_sequence, allowlist=self.ALLOWLIST)
+        nonstandard_number = fixture.replace(b'"available":17', b'"available":NaN', 1)
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(nonstandard_number, allowlist=self.ALLOWLIST)
+
+    def test_rejects_fixtures_above_the_size_limit_before_parsing(self):
+        with patch("chronotrace.replay.MAX_FIXTURE_BYTES", 8):
+            with self.assertRaisesRegex(ReplayFixtureError, "no larger than"):
+                ReplaySession.from_bytes(b"{" * 9, allowlist=self.ALLOWLIST)
 
 
 if __name__ == "__main__":
