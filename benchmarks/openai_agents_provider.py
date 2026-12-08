@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Measure one live OpenAI Agents SDK request with ChronoTrace capture off/on.
+"""Measure a live OpenAI Agents inventory workflow with capture off/on.
 
 This runner makes billable provider requests. It is opt-in and is never run by CI.
 It provides a provider-backed SDK integration measurement, not a representative
-application benchmark: no application tools, persistence, or production traffic
-are included.
+application benchmark: it uses one synthetic deterministic tool, without service
+persistence, retries, concurrency, or production traffic.
 """
 
 from __future__ import annotations
@@ -22,22 +22,26 @@ from pathlib import Path
 # The plugin is an editable package in its own project, while its trace writer
 # is provided by this repository's separate Python SDK package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sdks" / "python"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "examples" / "openai_agents"))
 
-from agents import Agent, AsyncOpenAI, OpenAIChatCompletionsModel, RunConfig, Runner
+from agents import AsyncOpenAI, OpenAIChatCompletionsModel, RunConfig, Runner
 from agents.tracing import set_trace_processors
 
 from chronotrace_agents import AgentsTraceProcessor
+from inventory_workflow import (
+    EXPECTED_QUANTITY,
+    EXPECTED_SKU,
+    INVENTORY_REQUEST,
+    create_inventory_agent,
+)
 
 
 async def run_mode(*, capture: bool, model_name: str, queue_capacity: int) -> dict[str, object]:
     client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
     model = OpenAIChatCompletionsModel(model=model_name, openai_client=client)
-    agent = Agent(
-        name="ChronoTrace provider benchmark",
-        instructions="Answer the user's request concisely.",
-        model=model,
-    )
+    agent = create_inventory_agent(model)
     trace_path = Path(tempfile.gettempdir()) / f"chronotrace-provider-capture-{os.getpid()}.jsonl"
+    trace_path.unlink(missing_ok=True)
     processor = AgentsTraceProcessor(trace_path, queue_capacity=queue_capacity) if capture else None
     set_trace_processors([processor] if processor is not None else [])
     latency_ms = 0.0
@@ -45,7 +49,7 @@ async def run_mode(*, capture: bool, model_name: str, queue_capacity: int) -> di
         started = time.perf_counter_ns()
         result = await Runner.run(
             agent,
-            "Reply with the single word ready.",
+            INVENTORY_REQUEST,
             run_config=RunConfig(
                 tracing_disabled=not capture,
                 trace_include_sensitive_data=False,
@@ -53,8 +57,9 @@ async def run_mode(*, capture: bool, model_name: str, queue_capacity: int) -> di
             ),
         )
         latency_ms = (time.perf_counter_ns() - started) / 1_000_000
-        if not result.final_output:
-            raise RuntimeError("provider returned an empty agent result")
+        output = str(result.final_output)
+        if EXPECTED_SKU not in output or str(EXPECTED_QUANTITY) not in output:
+            raise RuntimeError("agent did not report the expected inventory fixture result")
         if processor is not None:
             processor.force_flush()
             processor.shutdown()
@@ -65,8 +70,15 @@ async def run_mode(*, capture: bool, model_name: str, queue_capacity: int) -> di
                 raise RuntimeError("captured provider workflow did not close cleanly")
             if events[-1]["data"].get("complete") is not True or stats.dropped_events:
                 raise RuntimeError("provider capture was incomplete or dropped events")
-            if b"Reply with the single word ready" in raw:
+            if INVENTORY_REQUEST.encode("utf-8") in raw:
                 raise RuntimeError("trace unexpectedly contains the benchmark prompt")
+            function_spans = [
+                event for event in events
+                if event["type"] == "chronotrace.openai_agents.span.started"
+                and event["data"].get("span_type") == "function"
+            ]
+            if not function_spans:
+                raise RuntimeError("captured trace does not include the inventory tool span")
             return {
                 "latency_ms": round(latency_ms, 3),
                 "events_written": stats.events_written,
@@ -113,8 +125,8 @@ def main() -> None:
                     queue_capacity=args.queue_capacity,
                 ))
         return {
-            "benchmark": "openai_agents_live_provider_single_turn",
-            "scope_warning": "Live provider-backed SDK comparison only; not a representative application workload. Each iteration makes one external model request in each mode.",
+            "benchmark": "openai_agents_inventory_workflow_live_provider",
+            "scope_warning": "Live provider-backed maintained example application with one local deterministic inventory tool. Each iteration runs once with capture off and once with capture on; provider request count may vary with model behavior. This is not a user production workload.",
             "environment": {"python": sys.version.split()[0], "platform": platform.platform(), "model": args.model, "iterations_per_mode": args.iterations, "queue_capacity": args.queue_capacity},
             "results": results,
         }

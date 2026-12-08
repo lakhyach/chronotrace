@@ -47,13 +47,20 @@ This is a controlled SDK-path diagnostic, not a representative application workl
 
 ## Live OpenAI Agents provider comparison
 
-`openai_agents_provider.py` runs the same one-turn OpenAI Agents SDK request with tracing disabled and with the ChronoTrace processor. It verifies that captured events close cleanly, no events are dropped, and the prompt is absent from the JSONL output. Provider outputs are never written to the result file.
+`openai_agents_provider.py` runs the maintained [`inventory_workflow.py`](../examples/openai_agents/inventory_workflow.py) example with tracing disabled and with the ChronoTrace processor. The agent queries a deterministic local inventory tool while using a live provider for orchestration. The captured run must contain a function-span lifecycle and close cleanly with no dropped events; the prompt, tool arguments, tool result, and provider output are not written to the trace or result file.
 
-This is opt-in because every iteration makes two live provider requests and may incur usage charges. It is a provider-backed SDK integration check, not a representative application workload: it does not include application tools, persistence, retries, or real user traffic. Do not compare results from different models, providers, or machines as if they were controlled overhead measurements.
+This is opt-in because each iteration runs the workflow twice and may make multiple live provider requests, which may incur usage charges. It is a maintained, provider-backed example application, but not a representative user workload: the local tool and dataset are synthetic, and it excludes service persistence, retries, concurrency, and production traffic. Do not compare results from different models, providers, or machines as if they were controlled overhead measurements.
+
+Install the local SDK and optional processor before running the benchmark:
+
+```sh
+python -m pip install -e sdks/python
+python -m pip install -e plugins/openai-agents-python
+```
 
 ```powershell
 $env:OPENAI_API_KEY = "<your-key>"
 python benchmarks/openai_agents_provider.py --iterations 5 --model YOUR_MODEL_ID --output provider-result.json
 ```
 
-The command is deliberately excluded from CI. Store the generated artifact only after reviewing it for environment details and sharing permissions. The result includes latency, written bytes, lifecycle counts, drop count, model name, and runtime/platform details, but not prompts or model responses.
+The command is deliberately excluded from CI. Store the generated artifact only after reviewing it for environment details and sharing permissions. It reports each run's latency, written bytes, lifecycle counts, drop count, model name, and runtime/platform details, but not prompts or model responses. A live run is still required before this roadmap gate can be marked complete.

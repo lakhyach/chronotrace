@@ -12,11 +12,18 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "sdks" / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(ROOT / "benchmarks"))
+sys.path.insert(0, str(ROOT / "examples" / "openai_agents"))
 
 from agents import Agent, RunConfig, Runner, set_trace_processors  # noqa: E402
-from agents.testing import ScriptedModel, assistant_message  # noqa: E402
+from agents.testing import ScriptedModel, assistant_message, function_call  # noqa: E402
 from chronotrace_agents import AgentsTraceProcessor  # noqa: E402
 from openai_agents_processor import run as run_benchmark  # noqa: E402
+from inventory_workflow import (  # noqa: E402
+    EXPECTED_QUANTITY,
+    EXPECTED_SKU,
+    INVENTORY_REQUEST,
+    create_inventory_agent,
+)
 
 
 class AgentsTraceProcessorTests(unittest.TestCase):
@@ -79,6 +86,49 @@ class AgentsTraceProcessorTests(unittest.TestCase):
         self.assertTrue(any(item["type"] == "chronotrace.openai_agents.span.completed" for item in events))
         self.assertNotIn("private scripted prompt", text)
         self.assertNotIn("private scripted response", text)
+        self.assertTrue(events[-1]["data"]["complete"])
+
+    def test_maintained_inventory_workflow_runs_tool_and_exports_only_span_type(self):
+        output = io.BytesIO()
+        processor = AgentsTraceProcessor(output, queue_capacity=64)
+        model = ScriptedModel(
+            [
+                [function_call("lookup_inventory", {"sku": EXPECTED_SKU}, call_id="inventory-call")],
+                [assistant_message(f"{EXPECTED_SKU}: {EXPECTED_QUANTITY} units")],
+            ]
+        )
+        set_trace_processors([processor])
+
+        async def run_workflow():
+            return await Runner.run(
+                create_inventory_agent(model),
+                INVENTORY_REQUEST,
+                run_config=RunConfig(
+                    tracing_disabled=False,
+                    trace_include_sensitive_data=False,
+                    workflow_name="inventory workflow regression",
+                ),
+            )
+
+        try:
+            result = asyncio.run(run_workflow())
+            model.assert_complete()
+            self.assertEqual(result.final_output, f"{EXPECTED_SKU}: {EXPECTED_QUANTITY} units")
+            processor.force_flush()
+        finally:
+            processor.shutdown()
+            set_trace_processors([])
+
+        text = output.getvalue().decode("utf-8")
+        events = [json.loads(line) for line in text.splitlines()]
+        function_spans = [
+            event for event in events
+            if event["type"] == "chronotrace.openai_agents.span.started"
+            and event["data"].get("span_type") == "function"
+        ]
+        self.assertTrue(function_spans)
+        self.assertNotIn(EXPECTED_SKU, text)
+        self.assertNotIn(INVENTORY_REQUEST, text)
         self.assertTrue(events[-1]["data"]["complete"])
 
     def test_queue_overflow_is_written_as_an_incomplete_trace(self):
