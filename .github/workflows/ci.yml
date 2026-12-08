@@ -21,6 +21,9 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo build --release --workspace
+      - run: cargo run -p chronotrace-core --example capture_workflow -- target/capture-workflow.jsonl
+      - run: cargo run -p chronotrace-core --bin chronotrace -- validate target/capture-workflow.jsonl
+      - run: cargo run -p chronotrace-core --bin chronotrace -- inspect target/capture-workflow.jsonl
   go-sdk:
     runs-on: ubuntu-latest
     steps:
