@@ -8,6 +8,7 @@ Notable changes are documented here for each release.
 - Added an explicit audit of the original v0.1 requirements and the capabilities deferred beyond the interoperability foundation.
 - Updated canonical and social metadata, replaced the overstated replay preview, and published an evidence-based note about the limits of the local capture benchmark.
 - Made Python capture close fail fast when called inside its own wrapped operation; added regression coverage and ignored editable-install metadata.
+- Added Python `CaptureWriter.aclose()` so async applications can drain capture without blocking the event loop.
 
 ## [0.1.0] - 2026-12-08
 

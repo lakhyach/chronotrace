@@ -58,6 +58,22 @@ cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 
 The example makes a real HTTP request to a local fixture server and wraps it explicitly. The request and response bodies stay out of the trace. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. This prototype is not included in the v0.1.0 release and does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
 
+For async operations, use `async_operation()` and await `aclose()` so shutdown does not block the event loop:
+
+```python
+import asyncio
+from chronotrace import CaptureWriter
+
+capture = CaptureWriter("async-capture.jsonl", capture_id="example", source="agent")
+
+async def main():
+    async with capture.async_operation("agent.step"):
+        await asyncio.sleep(0)
+    await capture.aclose()
+
+asyncio.run(main())
+```
+
 ## SDK examples
 
 ### Python

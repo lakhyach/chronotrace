@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import queue
 import threading
 import time
@@ -43,7 +44,8 @@ class CaptureWriter:
 
     Payloads and exception messages are never recorded. Queue overflow drops the newest
     event and is surfaced by a truncation marker and an incomplete close record.
-    Call :meth:`close` after all wrapped operations have finished.
+    Call :meth:`close` after synchronous operations have finished. In async applications,
+    await :meth:`aclose` so waiting for active operations does not block the event loop.
     """
 
     def __init__(
@@ -159,6 +161,12 @@ class CaptureWriter:
                 raise CaptureCloseError(str(self._close_error)) from self._close_error
             assert self._stats is not None
             return self._stats
+
+    async def aclose(self) -> CaptureStats:
+        """Close without blocking an async event loop while operations or the sink drain."""
+        if self._operation_depth.get() > 0:
+            raise CaptureClosedError("cannot close capture from inside a wrapped operation")
+        return await asyncio.to_thread(self.close)
 
     def __enter__(self) -> "CaptureWriter":
         return self

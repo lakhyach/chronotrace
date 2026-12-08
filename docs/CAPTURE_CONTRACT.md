@@ -1,6 +1,6 @@
 # Capture contract (proposal)
 
-**Status:** design proposal with experimental explicit-boundary recorders in Rust and Python on `main`; they are not part of the v0.1.0 release. Python exposes synchronous and asynchronous context managers; Rust exposes an operation wrapper. Both record metadata only through bounded queues, and neither intercepts application I/O or records/re-executes a running process. Other SDKs continue to write caller-supplied events.
+**Status:** design proposal with experimental explicit-boundary recorders in Rust and Python on `main`; they are not part of the v0.1.0 release. Python exposes synchronous and asynchronous context managers plus `aclose()` for non-blocking async shutdown; Rust exposes an operation wrapper. Both record metadata only through bounded queues, and neither intercepts application I/O or records/re-executes a running process. Other SDKs continue to write caller-supplied events.
 
 ## Goals and limits
 
@@ -44,6 +44,8 @@ Each started operation should have exactly one terminal event (`completed` or `f
 Error records should include a stable `kind` and sanitized, bounded `message` when allowed. The current Rust and Python prototypes emit only `application_error`; they do not store exception text. Stack traces and raw request/response bodies are opt-in. A capture ending without `capture.closed`, containing an unmatched start, or containing a truncation event is incomplete. Readers and UIs should surface that state rather than silently presenting the trace as complete.
 
 A normal close writes `capture.closed` with `complete: true` only when all accepted events were persisted and no drops or serialization failures occurred. If capture loss occurred, write `capture.truncated` when storage is available and close with `complete: false`. If the process dies before either marker, absence of the close marker is itself an incomplete-session signal. JSONL append is not assumed atomic; readers must tolerate a final partial line and report it as malformed/incomplete rather than discard it without notice.
+
+The Python recorder's synchronous `close()` waits for active operations and blocks the calling thread while the writer drains. Async applications should `await capture.aclose()` instead; it moves that wait off the event loop. Neither close method should be called from inside an operation managed by that same capture; it fails fast in that case.
 
 ## Privacy and redaction
 

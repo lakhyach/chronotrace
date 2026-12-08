@@ -91,6 +91,36 @@ class CaptureWriterTests(unittest.TestCase):
         self.assertEqual(events[2]["type"], "chronotrace.operation.completed")
         self.assertTrue(events[-1]["data"]["complete"])
 
+    def test_async_close_waits_for_active_operation_without_blocking_event_loop(self):
+        output = io.BytesIO()
+        capture = CaptureWriter(
+            output, capture_id="capture-async-close", source="async-close-test", queue_capacity=8
+        )
+
+        async def run_operations():
+            entered = asyncio.Event()
+            release = asyncio.Event()
+
+            async def operation():
+                async with capture.async_operation("async-active"):
+                    entered.set()
+                    await release.wait()
+
+            operation_task = asyncio.create_task(operation())
+            await entered.wait()
+            close_task = asyncio.create_task(capture.aclose())
+            await asyncio.sleep(0)
+            self.assertFalse(close_task.done())
+            release.set()
+            await operation_task
+            return await close_task
+
+        stats = asyncio.run(run_operations())
+        events = [json.loads(line) for line in output.getvalue().decode().splitlines()]
+        self.assertEqual(stats.unmatched_operations, 0)
+        self.assertEqual(events[-1]["type"], "chronotrace.capture.closed")
+        self.assertTrue(events[-1]["data"]["complete"])
+
     def test_full_queue_reports_drops_and_unmatched_operations(self):
         class SlowStream:
             def __init__(self):

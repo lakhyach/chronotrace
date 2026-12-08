@@ -16,7 +16,7 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 - Keep payloads excluded until field allowlists and redaction controls are designed for the first real integration.
 - Review and accept or revise the queue/durability proposal after representative workload measurements; the current default capacity is only a prototype setting.
-- The Rust example and maintained Python SDK now exercise one real, explicit, opt-in loopback HTTP boundary with payloads omitted. Keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.
+- The Rust example and maintained Python SDK now exercise one real, explicit, opt-in loopback HTTP boundary with payloads omitted. The Python SDK has sync `close()` and async `aclose()` lifecycle paths; neither automatically hooks I/O. Keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.
 
 **Exit gate:** captured fixtures can be validated and inspected by the current Rust CLI, and failure/overflow behavior is observable.
 
@@ -25,8 +25,9 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 **Synthetic baseline complete:** [method and results](../benchmarks/results/capture-overhead-2026-12-08.md) compare the uninstrumented operation, synchronous JSONL, and several bounded-queue capacities. This validates the harness and confirms non-zero overhead, but it is not a real application workload and does not justify the default queue size.
 
 - **Local workflow baseline complete:** the maintained Python SDK's explicit loopback HTTP operation is measured uninstrumented, with synchronous JSONL, and with bounded capture. The [method and results](../benchmarks/results/python-http-capture-2026-12-08.md) include latency percentiles, throughput, output bytes, drop counts, and a separate Python allocation profile. This is a local fixture, not a representative workload.
-- Expand to a representative application workload before tuning queue capacity or publishing general performance claims.
+- **Current gate:** run the recorder inside a maintained agent application workflow and compare the same operation with capture off and on. A loopback HTTP fixture, even with more iterations, does not satisfy this gate.
 - Expand representative small, large, concurrent, and failure-heavy cases; record throughput, latency percentiles, allocations, peak memory, bytes written, and dropped-event behavior.
+- Do not tune queue capacity or publish general performance claims until the representative workload is measured.
 - Introduce a bounded queue first. Choose a lock-free ring only if the measured contention and ownership model justify its extra complexity.
 
 **Exit gate:** benchmark artifacts include commands, inputs, machine/runtime details, repeated samples, and a correctness check for every captured event.
