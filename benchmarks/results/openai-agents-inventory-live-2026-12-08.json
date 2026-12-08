@@ -1,0 +1,87 @@
+{
+  "benchmark": "openai_agents_inventory_workflow_live_provider",
+  "scope_warning": "Live provider-backed maintained example application with one local deterministic inventory tool. Each iteration runs once with capture off and once with capture on; provider request count may vary with model behavior. This is not a user production workload.",
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "model": "gpt-6-luna",
+    "iterations_per_mode": 5,
+    "queue_capacity": 256
+  },
+  "results": {
+    "capture_off": [
+      {
+        "latency_ms": 4286.247,
+        "events_written": 0,
+        "bytes_written": 0,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 2499.652,
+        "events_written": 0,
+        "bytes_written": 0,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 2886.158,
+        "events_written": 0,
+        "bytes_written": 0,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 16035.343,
+        "events_written": 0,
+        "bytes_written": 0,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 10899.24,
+        "events_written": 0,
+        "bytes_written": 0,
+        "dropped_events": 0,
+        "capture_complete": true
+      }
+    ],
+    "chronotrace_processor": [
+      {
+        "latency_ms": 2923.65,
+        "events_written": 16,
+        "bytes_written": 3560,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 2470.625,
+        "events_written": 16,
+        "bytes_written": 3560,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 2720.814,
+        "events_written": 16,
+        "bytes_written": 3560,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 9657.01,
+        "events_written": 16,
+        "bytes_written": 3560,
+        "dropped_events": 0,
+        "capture_complete": true
+      },
+      {
+        "latency_ms": 9247.121,
+        "events_written": 16,
+        "bytes_written": 3560,
+        "dropped_events": 0,
+        "capture_complete": true
+      }
+    ]
+  }
+}

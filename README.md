@@ -46,7 +46,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - An experimental Python `CaptureWriter` for explicit synchronous and asynchronous operation boundaries. Its maintained example wraps a loopback HTTP request and keeps request/response bodies out of the trace.
 - An experimental optional [OpenAI Agents SDK trace processor](plugins/openai-agents-python/README.md) that exports span lifecycle metadata through a bounded writer; prompts, tool payloads, and identifiers are excluded by default.
 - A runnable offline OpenAI Agents SDK example that writes a JSONL trace for the Rust CLI to inspect without an API key.
-- A maintained synthetic inventory-agent workflow and an opt-in provider-backed benchmark comparing capture off/on; it is a diagnostic example and not a production workload result.
+- A maintained synthetic inventory-agent workflow and a five-pair live-provider benchmark comparing capture off/on. Every captured sample was complete with no drops; the [report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md) explains why this is still not production workload evidence.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
 
@@ -141,7 +141,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol profile, ADRs, and requirements audit.
-- `benchmarks/` — reader smoke benchmark, capture comparison harness, a provider-free [OpenAI Agents SDK tool-workflow comparison](benchmarks/results/openai-agents-scripted-2026-12-08.md), and an opt-in live-provider workflow runner. No representative production workload results or general “zero overhead” claims are published.
+- `benchmarks/` — reader smoke benchmark, capture comparison harness, a provider-free [OpenAI Agents SDK tool-workflow comparison](benchmarks/results/openai-agents-scripted-2026-12-08.md), and a five-pair [live-provider workflow report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md). The live example is synthetic; no representative production workload results or general “zero overhead” claims are published.
 - `.github/` — CI and contributor templates.
 
 ## Contributing
@@ -174,7 +174,8 @@ python -m unittest discover -s plugins/openai-agents-python/tests -v
 - [ ] Trace diffing and evidence-preserving redaction.
 - [ ] Checkpoint verification and indexed access for large traces.
 - [ ] Workload benchmarks before any performance claims.
-- [ ] Run and review the live-provider inventory workflow; measure a representative application workload before closing the performance gate.
+- [x] Run the five-pair live-provider inventory workflow and publish method and raw measurements (synthetic example only).
+- [ ] Measure a representative, privacy-reviewed application workload before closing the performance gate.
 
 The original concept proposed deterministic application replay, binary traces, lock-free capture, native FFI/gRPC, and a general-purpose time-travel debugger. Those are future research areas, not v0.1 features. The current code does not promise zero overhead or deterministic execution replay.
 

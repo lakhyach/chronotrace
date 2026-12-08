@@ -25,7 +25,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | --- | --- | --- |
 | Monorepo with core, SDKs, plugins, docs, and benchmarks | Implemented | See the repository tree below. |
 | Architecture decisions, Mermaid diagrams, and protocol profile | Implemented | `docs/adr/`, Mermaid in `README.md` and `ARCHITECTURE.md`, `docs/PROTOCOL.md`. |
-| Reproducible performance benchmarks | Partial | Reader smoke and synthetic capture comparison benchmarks exist. The capture baseline is not a representative application workload and supports no zero-overhead claim. |
+| Reproducible performance benchmarks | Partial | Reader and synthetic capture comparisons plus a five-pair live-provider inventory workflow are recorded. The provider example uses synthetic local data, not a representative user workload, and supports no general overhead claim. |
 | README value proposition, problem, diagram, quickstart, roadmap | Implemented | `README.md`. |
 | Contributor and architecture guidance with plugin steps | Implemented | `CONTRIBUTING.md`, `ARCHITECTURE.md`. |
 | Bug, feature, and pull request templates; CI | Implemented | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/ci.yml`. |
