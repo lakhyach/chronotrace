@@ -48,7 +48,7 @@ The source is a long page screenshot while the focused captures are viewport-siz
 
 ## Comparison history and fixes
 
-The first comparison pass showed hard 90-degree turns, a branch that appeared to converge incorrectly, and a dashed green planned route. The final SVG paths use quadratic elbows, distinct flow paths, and arrowheads aligned to destination panels. The stylesheet URL is versioned to prevent a browser from reusing the earlier route color/style. The two walkthrough stills and generated walkthrough video were rebuilt from the final page state.
+The first comparison pass showed hard 90-degree turns, a branch that appeared to converge incorrectly, and a dashed green planned route. A follow-up browser capture also exposed the hero output arrowhead extending into the destination card: the SVG's `preserveAspectRatio="none"` scaling placed the old endpoint about 11 CSS px inside the card. The final output path now ends at the card's left edge; its arrow marker stays in the gap. The planned-source line starts at the panel boundary and its arrow terminates just outside the reader panel. Both flows retain quadratic elbows and the intended directions. The stylesheet URL is versioned to prevent a browser from reusing the earlier route color/style. The hero still and generated walkthrough video were refreshed from the corrected page state.
 
 ## Final disposition
 
