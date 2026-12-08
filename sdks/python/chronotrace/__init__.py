@@ -62,4 +62,18 @@ class TraceWriter:
         self.close()
 
 
-__all__ = ["TraceWriter", "UNIFIED_HEADER"]
+from .capture import (  # noqa: E402
+    CaptureCloseError,
+    CaptureClosedError,
+    CaptureStats,
+    CaptureWriter,
+)
+
+__all__ = [
+    "TraceWriter",
+    "UNIFIED_HEADER",
+    "CaptureWriter",
+    "CaptureStats",
+    "CaptureCloseError",
+    "CaptureClosedError",
+]

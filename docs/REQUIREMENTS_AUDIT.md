@@ -6,12 +6,12 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 
 | Request | v0.1 status | Evidence and limit |
 | --- | --- | --- |
-| ChronoTrace focused on agent traces | Implemented, with reduced scope | Rust reader, CLI, SDK writers, canonical JSON/JSONL events. It does not capture live application execution. |
+| ChronoTrace focused on agent traces | Implemented, with reduced scope | Rust reader, CLI, SDK writers, canonical JSON/JSONL events, and experimental explicit-boundary capture prototypes in Rust and Python. It does not automatically capture live application execution. |
 | Rust or Go core | Implemented | `core/` is a Rust Cargo crate. |
 | Zero-overhead deterministic recording and replay | Deferred | No recording hooks or application re-execution exist. The benchmark is a smoke baseline, not an overhead claim. |
-| Network, clock, scheduler, and LLM event capture | Deferred | There are no runtime instrumentation hooks. SDKs write events supplied by callers. |
+| Network, clock, scheduler, and LLM event capture | Mostly deferred | Rust and Python prototypes record explicitly wrapped operation boundaries only. They do not intercept network, clock, scheduler, or model-provider activity. |
 | Custom compact binary trace serialization | Deferred | v0.1 reads/writes JSON and JSON Lines. |
-| Lock-free ring buffer capture | Deferred | There is no live capture queue. |
+| Lock-free ring buffer capture | Deferred | Experimental Rust and Python recorders use bounded queues; no lock-free ring buffer is implemented. |
 | Deterministic state-machine replay | Partial foundation | The CLI walks recorded events in source order. A read cursor can step and fork its consumed prefix; this does not reproduce an application state machine. |
 | Time-travel stepping and local forks | Partial foundation | Cursor navigation and prefix forks are implemented; no process snapshots or execution-state forks are made. |
 | Functional CLI and terminal inspector | Implemented, small surface | Demo, validate, inspect, ordered playback, and line-oriented next/previous/fork navigation are in `core/src/bin/chronotrace.rs`. |
@@ -25,13 +25,13 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | --- | --- | --- |
 | Monorepo with core, SDKs, plugins, docs, and benchmarks | Implemented | See the repository tree below. |
 | Architecture decisions, Mermaid diagrams, and protocol profile | Implemented | `docs/adr/`, Mermaid in `README.md` and `ARCHITECTURE.md`, `docs/PROTOCOL.md`. |
-| Reproducible performance benchmarks | Partial | `core/benches/trace_read.rs` is a runnable smoke benchmark. It is not a comparative overhead study and supports no zero-overhead claim. |
+| Reproducible performance benchmarks | Partial | Reader smoke and synthetic capture comparison benchmarks exist. The capture baseline is not a representative application workload and supports no zero-overhead claim. |
 | README value proposition, problem, diagram, quickstart, roadmap | Implemented | `README.md`. |
 | Contributor and architecture guidance with plugin steps | Implemented | `CONTRIBUTING.md`, `ARCHITECTURE.md`. |
 | Bug, feature, and pull request templates; CI | Implemented | `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/ci.yml`. |
 | Ten immediately actionable issue drafts by label | Implemented as drafts | `GOOD_FIRST_ISSUES.md`; the drafts are not published GitHub Issues. |
 | Working core, CLI, and SDK-to-reader example | Implemented | Python and TypeScript examples produce JSONL consumed by the Rust CLI; CI exercises the paths. |
-| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. The test surface is not comprehensive for a production replay debugger: there is no runtime capture, state-machine replay, FFI/gRPC, binary codec, or real source-adapter integration suite to test. |
+| Comprehensive test suite | Partial | Rust unit tests, Python tests, a concurrent Go race test, and CI builds exist. Tests cover prototype capture boundaries, but not production runtime capture, state-machine replay, FFI/gRPC, binary codec, or real source-adapter integration. |
 | No TODOs in core critical path | Verified for v0.1 source | Search the core and plugin source before each release; unfinished capabilities above are explicitly scoped, not hidden behind stubs. |
 
 ## Repository tree
@@ -40,12 +40,12 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 .
 ├── .github/                 issue/PR templates and CI
 ├── benchmarks/              benchmark instructions
-├── core/                    Rust library, CLI, tests, and benchmark
+├── core/                    Rust library, CLI, capture prototype, tests, and benchmarks
 ├── docs/                    homepage, protocol, ADRs, requirements audit
 ├── examples/                Python and TypeScript event writers
 ├── plugins/role-jsonl/       compile-time Rust adapter example
 ├── sdks/go/                 Go JSONL writer and race test
-├── sdks/python/             Python writer and tests
+├── sdks/python/             Python writers, explicit capture prototype, and tests
 ├── sdks/typescript/         TypeScript writer and lockfile
 ├── ARCHITECTURE.md
 ├── CONTRIBUTING.md
@@ -53,7 +53,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 └── README.md
 ```
 
-The tree intentionally leaves out directories named `runtime`, `ffi`, or `capture`: those systems are not part of v0.1. The only plugin shipped is an example adapter, and the only trace storage format is JSON/JSONL.
+There is no general runtime, FFI, or process-replay subsystem in v0.1; the explicit capture modules are experimental prototypes outside the release. The only plugin shipped is an example adapter, and the only trace storage format is JSON/JSONL.
 
 The staged implementation recommendation and exit criteria for deferred runtime capabilities are maintained in [the runtime roadmap](ROADMAP.md). The project should not describe the full original debugger concept as implemented until each capability has evidence at its stated scope.
 

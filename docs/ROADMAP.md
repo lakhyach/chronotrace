@@ -16,7 +16,7 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 - Keep payloads excluded until field allowlists and redaction controls are designed for the first real integration.
 - Review and accept or revise the queue/durability proposal after representative workload measurements; the current default capacity is only a prototype setting.
-- The loopback HTTP example now exercises one real, explicit, opt-in boundary with payloads omitted. Next, integrate the wrapper into one maintained SDK workflow and keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.
+- The Rust example and maintained Python SDK now exercise one real, explicit, opt-in loopback HTTP boundary with payloads omitted. Keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.
 
 **Exit gate:** captured fixtures can be validated and inspected by the current Rust CLI, and failure/overflow behavior is observable.
 
@@ -24,7 +24,7 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 **Synthetic baseline complete:** [method and results](../benchmarks/results/capture-overhead-2026-12-08.md) compare the uninstrumented operation, synchronous JSONL, and several bounded-queue capacities. This validates the harness and confirms non-zero overhead, but it is not a real application workload and does not justify the default queue size.
 
-- Integrate one maintained SDK workflow with explicit instrumentation, then benchmark that same operation uninstrumented, synchronous JSONL, and bounded capture.
+- Benchmark the maintained Python SDK's same explicit HTTP operation uninstrumented, with synchronous JSONL, and with bounded capture.
 - Expand representative small, large, concurrent, and failure-heavy cases; record throughput, latency percentiles, allocations, peak memory, bytes written, and dropped-event behavior.
 - Introduce a bounded queue first. Choose a lock-free ring only if the measured contention and ownership model justify its extra complexity.
 
@@ -66,13 +66,13 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 | Capability | Current status | Recommended timing |
 | --- | --- | --- |
-| Live nondeterministic event capture | Experimental explicit-boundary Rust prototype; no automatic hooks or payload capture | Validate with one real, opt-in workflow |
+| Live nondeterministic event capture | Experimental Rust and Python explicit-boundary prototypes; no automatic hooks or payload capture | Validate with representative opt-in workflows |
 | Compact binary traces | Not implemented; JSONL is the current format | After measurements demonstrate a size or speed need |
 | Lock-free ring buffer | Not implemented; the prototype uses a bounded synchronous channel | Only after measuring a bounded queue under real contention |
 | Deterministic application re-execution | Not implemented; `replay` walks recorded events | After a supported runtime harness defines deterministic boundaries |
 | Process-state time travel | Not implemented; cursor forks copy event prefixes | Later, through application-owned checkpoints rather than arbitrary process rewind |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |
 | PostgreSQL/Redis production adapters | Not implemented | One adapter at a time after capture semantics and redaction exist |
-| Comparative real-workload benchmarks | Synthetic capture comparison harness and baseline; no real application workload yet | Integrate one supported SDK workflow before tuning defaults or making claims |
+| Comparative real-workload benchmarks | Synthetic capture comparison harness and baseline; a Python loopback HTTP example exists, but no representative application workload has been measured | Benchmark the same maintained Python SDK operation before tuning defaults or making claims |
 
 This plan narrows scope deliberately. It avoids promising zero overhead or general-purpose deterministic replay until the project can demonstrate those properties for a specific supported runtime and workload.

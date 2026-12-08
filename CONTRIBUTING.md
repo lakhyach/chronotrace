@@ -15,9 +15,15 @@ cargo run -p chronotrace-core --bin chronotrace -- validate example.jsonl
 cargo run -p chronotrace-core --example capture_workflow -- capture.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 python -m unittest discover -s sdks/python/tests
+python -m pip install -e sdks/python
+python examples/python/main.py
+cargo run -p chronotrace-core --bin chronotrace -- validate capture.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 ```
 
 The Rust capture example makes a loopback HTTP request and wraps that operation explicitly; request and response bodies are omitted. It is an experimental prototype, not an automatic instrumentation agent. Call `CaptureRecorder::close()` to drain and flush; dropping the recorder intentionally avoids blocking and leaves the trace without a completion marker.
+
+The Python capture example uses `CaptureWriter.operation()` around the same kind of loopback request. For async code, use `async with capture.async_operation("operation.name")`. Close the writer after wrapped work has stopped; queue overflows produce a truncation event and an incomplete close record. Capture names and source labels are metadata, so keep secrets and user data out of them.
 
 For TypeScript, run `npm ci`, `npm run build`, and `npm run example` from `sdks/typescript`. For the Go SDK, run `go test -race ./...` from `sdks/go` on a Linux system with CGO and GCC available.
 

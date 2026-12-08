@@ -1,10 +1,10 @@
 # Capture contract (proposal)
 
-**Status:** design proposal with an experimental Rust prototype on `main`; the prototype is not part of the v0.1.0 release. Current SDKs still write caller-supplied events. The Rust module records explicit operation boundaries only; no component intercepts application I/O or records/re-executes a running process.
+**Status:** design proposal with experimental explicit-boundary recorders in Rust and Python on `main`; they are not part of the v0.1.0 release. Python exposes synchronous and asynchronous context managers; Rust exposes an operation wrapper. Both record metadata only through bounded queues, and neither intercepts application I/O or records/re-executes a running process. Other SDKs continue to write caller-supplied events.
 
 ## Goals and limits
 
-The first recorder captures explicit operation boundaries from one supported workflow and produces ordinary ChronoTrace JSONL that the existing reader can inspect. The prototype records metadata only, makes queue losses visible, and returns the application's result unchanged when capture fails under the default debugging policy.
+The first recorders capture explicit operation boundaries from a supported workflow and produce ordinary ChronoTrace JSONL that the existing reader can inspect. They record metadata only, make queue losses visible, and return the application's result unchanged when capture fails under the default debugging policy.
 
 A capture is an evidence log, not a promise that the application can be replayed. It does not observe arbitrary system calls, thread schedules, or external state. Re-execution requires a separately specified harness and deterministic boundary.
 
@@ -41,7 +41,7 @@ If an instrumentor measures elapsed time, it may record `duration_ns` on the ter
 
 Each started operation should have exactly one terminal event (`completed` or `failed`) when the instrumentor remains able to write. This is a recorder invariant, not an exactly-once guarantee across process crash, power loss, or storage failure. A missing terminal event means the operation outcome is unknown; readers must not treat it as successful.
 
-Error records should include a stable `kind` and sanitized, bounded `message` when allowed. Stack traces and raw request/response bodies are opt-in. A capture ending without `capture.closed`, containing an unmatched start, or containing a truncation event is incomplete. Readers and UIs should surface that state rather than silently presenting the trace as complete.
+Error records should include a stable `kind` and sanitized, bounded `message` when allowed. The current Rust and Python prototypes emit only `application_error`; they do not store exception text. Stack traces and raw request/response bodies are opt-in. A capture ending without `capture.closed`, containing an unmatched start, or containing a truncation event is incomplete. Readers and UIs should surface that state rather than silently presenting the trace as complete.
 
 A normal close writes `capture.closed` with `complete: true` only when all accepted events were persisted and no drops or serialization failures occurred. If capture loss occurred, write `capture.truncated` when storage is available and close with `complete: false`. If the process dies before either marker, absence of the close marker is itself an incomplete-session signal. JSONL append is not assumed atomic; readers must tolerate a final partial line and report it as malformed/incomplete rather than discard it without notice.
 
@@ -61,7 +61,7 @@ A successful write means accepted by the configured sink according to its docume
 
 ## Example
 
-The following illustrates shape only. Values are synthetic; the example does not claim the current SDKs emit these records.
+The following illustrates shape only. Values are synthetic; the experimental Rust and Python recorders emit this event family, but behavior and stability remain under evaluation.
 
 ```jsonl
 {"type":"chronotrace.capture.started","data":{"capture_id":"cap-example","contract_version":1,"source":"demo-worker","sequence":0}}
@@ -76,4 +76,4 @@ A trace with dropped events would include a `chronotrace.capture.truncated` reco
 
 This proposal uses `contract_version: 1` inside ChronoTrace capture events. Changes to required fields or their semantics need a versioned compatibility decision. The events remain readable as ordinary JSONL even when an older reader does not understand the capture-specific types.
 
-Before treating the prototype as stable, review this proposal and [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), then accept or revise the ADR using workload evidence. Expand the workflow only after verifying with the Rust CLI that drop counts, unmatched operations, truncation, partial final lines, and close errors are visible. Only after that vertical slice should the project compare buffering and storage formats.
+Before treating the prototypes as stable, review this proposal and [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), then accept or revise the ADR using workload evidence. The Python SDK example wraps a loopback HTTP request and keeps request/response bodies out of the trace. Verify drop counts, unmatched operations, truncation, partial final lines, and close errors with the Rust CLI before expanding integrations. Only after that vertical slice should the project compare buffering and storage formats.

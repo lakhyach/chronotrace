@@ -43,6 +43,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - Python, TypeScript, and Go writers that emit JSON Lines events and preserve caller-supplied event data.
 - A Rust `TraceAdapter` contract and a reference role/content JSONL adapter.
 - An experimental opt-in Rust recorder for explicitly wrapped operation boundaries. It writes metadata-only JSONL through a bounded queue; it does not automatically hook network calls or record payloads by default.
+- An experimental Python `CaptureWriter` for explicit synchronous and asynchronous operation boundaries. Its maintained example wraps a loopback HTTP request and keeps request/response bodies out of the trace.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
 
@@ -70,6 +71,8 @@ python -m venv .venv
 python -m pip install -e sdks/python
 python examples/python/main.py
 cargo run -p chronotrace-core --bin chronotrace -- inspect agent.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- validate capture.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 ```
 
 ### TypeScript
@@ -141,7 +144,7 @@ python -m unittest discover -s sdks/python/tests
 - [x] Rust reader, validation, inspection, playback, stepping, and prefix fork.
 - [x] Python, TypeScript, and Go JSONL writers.
 - [x] Reference adapter and scoped UAS v1 header check.
-- [x] Experimental explicit-boundary Rust capture prototype with bounded buffering and visible loss.
+- [x] Experimental explicit-boundary Rust and Python capture prototypes with bounded buffering and visible loss.
 - [x] CI examples that feed SDK output into the Rust CLI.
 - [ ] Requirement-mapped compatibility and conformance reports for a stated scope.
 - [ ] Versioned source import adapters for agent session formats.
