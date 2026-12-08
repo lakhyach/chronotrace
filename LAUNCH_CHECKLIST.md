@@ -13,7 +13,7 @@
 ## Release and community work
 
 - [x] Published the `v0.1.0` source release with the compatibility profile and replay limitations in its release notes: <https://github.com/lakhyach/chronotrace/releases/tag/v0.1.0>.
-- [ ] Confirm the latest `main` workflow completes successfully on Linux, Windows, macOS, and all SDK jobs. The prior docs-only site run passed Linux, Windows, Python, TypeScript, and Go; its macOS job was cancelled while queued. The preceding code commit passed the full matrix. Recheck the workflow triggered by this homepage update.
+- [x] Confirm the latest `main` workflow completes successfully on Linux, Windows, macOS, and all SDK jobs. Commit [`60dd314`](https://github.com/lakhyach/chronotrace/commit/60dd31484598a0702af2685bad6ff2f4d95c3c4d) passed CI run [#27](https://github.com/lakhyach/chronotrace/actions/runs/48049156488); GitHub Pages deployment [#24](https://github.com/lakhyach/chronotrace/actions/runs/48049155877) also succeeded.
 - [ ] Record a short terminal demo showing a Python or TypeScript SDK writing a trace that the Rust CLI inspects.
 - [ ] Review the ten issue drafts in `GOOD_FIRST_ISSUES.md` and publish the ones that are still actionable.
 - [ ] Pin a format-feedback issue and an adapter-request Discussion after those posts exist.
