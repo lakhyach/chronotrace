@@ -17,7 +17,7 @@ cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 python -m unittest discover -s sdks/python/tests
 ```
 
-The Rust capture example wraps one explicit simulated tool operation and omits its return value. It is an experimental prototype, not an automatic instrumentation agent. Call `CaptureRecorder::close()` to drain and flush; dropping the recorder intentionally avoids blocking and leaves the trace without a completion marker.
+The Rust capture example makes a loopback HTTP request and wraps that operation explicitly; request and response bodies are omitted. It is an experimental prototype, not an automatic instrumentation agent. Call `CaptureRecorder::close()` to drain and flush; dropping the recorder intentionally avoids blocking and leaves the trace without a completion marker.
 
 For TypeScript, run `npm ci`, `npm run build`, and `npm run example` from `sdks/typescript`. For the Go SDK, run `go test -race ./...` from `sdks/go` on a Linux system with CGO and GCC available.
 

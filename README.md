@@ -42,7 +42,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - CLI commands for sample creation, validation, inspection, ordered playback, cursor stepping, and prefix forks.
 - Python, TypeScript, and Go writers that emit JSON Lines events and preserve caller-supplied event data.
 - A Rust `TraceAdapter` contract and a reference role/content JSONL adapter.
-- An experimental opt-in Rust recorder for explicitly wrapped operation boundaries. It writes metadata-only JSONL through a bounded queue; it does not hook network calls or record payloads by default.
+- An experimental opt-in Rust recorder for explicitly wrapped operation boundaries. It writes metadata-only JSONL through a bounded queue; it does not automatically hook network calls or record payloads by default.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
 
@@ -55,7 +55,7 @@ cargo run -p chronotrace-core --example capture_workflow -- capture.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 ```
 
-The example wraps one explicit simulated tool call. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. This prototype is not included in the v0.1.0 release and does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
+The example makes a real HTTP request to a local fixture server and wraps it explicitly. The request and response bodies stay out of the trace. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. This prototype is not included in the v0.1.0 release and does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
 
 ## SDK examples
 

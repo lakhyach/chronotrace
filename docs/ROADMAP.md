@@ -16,7 +16,7 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 - Keep payloads excluded until field allowlists and redaction controls are designed for the first real integration.
 - Review and accept or revise the queue/durability proposal after representative workload measurements; the current default capacity is only a prototype setting.
-- Add one real, explicit, opt-in operation boundary and sanitized fixture. Do not claim automatic capture of arbitrary network I/O, operating-system time, or scheduler decisions.
+- The loopback HTTP example now exercises one real, explicit, opt-in boundary with payloads omitted. Next, integrate the wrapper into one maintained SDK workflow and keep arbitrary network I/O, operating-system time, and scheduler capture out of scope.
 
 **Exit gate:** captured fixtures can be validated and inspected by the current Rust CLI, and failure/overflow behavior is observable.
 
