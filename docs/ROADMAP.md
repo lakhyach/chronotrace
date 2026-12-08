@@ -12,9 +12,9 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 1. Define the capture contract
 
-**Draft complete:** [capture contract proposal](CAPTURE_CONTRACT.md) now specifies the event envelope, identity and ordering, clocks, partial traces, privacy defaults, and failure visibility. It remains a proposal; no capture runtime is implemented.
+**Design drafts complete:** [capture contract proposal](CAPTURE_CONTRACT.md) specifies the event envelope, identity and ordering, clocks, partial traces, privacy defaults, and failure visibility. [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md) proposes bounded queue, loss, and flush semantics. Both remain proposals; no capture runtime is implemented.
 
-- Review and stabilize the proposal, including the still-open queue overflow, flush, and durability decisions.
+- Validate and accept or revise the proposals using a small slow-sink/full-queue prototype before starting the recorder.
 - Define redaction controls and document that prompts, responses, queries, and tool arguments may contain secrets or personal data.
 - Add a recorder API that accepts explicit request/result/error events and writes through the existing JSONL format.
 - Start with one instrumented SDK or workflow. Do not claim automatic capture of arbitrary network I/O, operating-system time, or scheduler decisions.

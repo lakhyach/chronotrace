@@ -140,7 +140,7 @@ python -m unittest discover -s sdks/python/tests
 
 The original concept proposed deterministic application replay, binary traces, lock-free capture, native FFI/gRPC, and a general-purpose time-travel debugger. Those are future research areas, not v0.1 features. The current code does not promise zero overhead or deterministic execution replay.
 
-See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctness gates, and current status of these systems. The [capture contract proposal](docs/CAPTURE_CONTRACT.md) defines a reviewable target for opt-in instrumentation, including event identity, ordering, privacy defaults, and visible capture loss. It is a design proposal; implementation still needs a queue/durability ADR and one end-to-end instrumented workflow before performance choices such as a binary format or lock-free queue.
+See the [runtime roadmap](docs/ROADMAP.md) for the recommended order, correctness gates, and current status of these systems. The [capture contract proposal](docs/CAPTURE_CONTRACT.md) defines a reviewable target for opt-in instrumentation, including event identity, ordering, privacy defaults, and visible capture loss. [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md) proposes bounded queue and flush semantics. Both documents are proposals; prototype evidence and one end-to-end instrumented workflow must come before performance choices such as a binary format or lock-free queue.
 
 ## Discovery and community
 

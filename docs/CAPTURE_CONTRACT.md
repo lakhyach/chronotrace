@@ -29,7 +29,7 @@ Every record remains a JSON object with the existing canonical envelope:
 
 `capture_id` identifies one recorder session. `operation_id` correlates the start with its terminal event. Generate each once per capture/operation using an identifier source that does not depend on wall-clock time; never derive IDs from secrets or payload content. These identifiers are recorder metadata, not source-native IDs. When a source already supplies a stable operation ID, retain it as a separate source field rather than overwriting it.
 
-`sequence` is a non-negative integer, strictly increasing within one `capture_id` and `source`. It expresses recorder observation/write order for that source only. It does not establish a global order across processes, prove causality, or replace a source-native sequence. Keep native sequence values in their original fields. A future contract revision may define explicit `parent_operation_id` links; until then, do not infer parentage from adjacency or timestamps.
+`sequence` is a non-negative integer, strictly increasing within one `capture_id` and `source`. It expresses the order in which the recorder writer persisted accepted records for that source only. It does not establish a global order across processes, prove causality, or replace a source-native sequence. Keep native sequence values in their original fields. Dropped enqueue attempts do not receive a persisted sequence; the truncation record and drop counter are authoritative loss signals. A future contract revision may define explicit `parent_operation_id` links; until then, do not infer parentage from adjacency or timestamps.
 
 ## Clock and duration rules
 
@@ -55,7 +55,7 @@ Redact before serialization and before data enters a queue or buffer. Provide fi
 
 The default debugging mode is fail-open: capture I/O, encoding, or redaction errors must not replace or mask the application's result/error. Capture failure must be observable through an error counter and an incomplete/truncation signal whenever the sink is still writable. Never silently claim a trace is complete after dropping data.
 
-The recorder must have a documented memory bound. The queue's overflow policy, flush/close behavior, and durability boundary require a follow-up ADR before implementation. Any policy that drops or rejects data must count it and make the trace incomplete. A recorder must not block the application indefinitely. A separate fail-closed mode may be considered for audit workflows, but it requires explicit API opt-in and its own documented semantics; it is not the default proposed here.
+The recorder must have a documented memory bound. The proposed queue overflow, flush/close behavior, and durability boundary are in [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), which remains proposed pending prototype evidence. Any policy that drops or rejects data must count it and make the trace incomplete. A recorder must not block the application indefinitely. A separate fail-closed mode may be considered for audit workflows, but it requires explicit API opt-in and its own documented semantics; it is not the default proposed here.
 
 A successful write means accepted by the configured sink according to its documented flush policy; it does not imply crash-proof durability. The recorder API must expose close/flush errors to its caller even in fail-open operation. Do not claim exactly-once persistence across crashes.
 
@@ -76,4 +76,4 @@ A trace with dropped events would include a `chronotrace.capture.truncated` reco
 
 This proposal uses `contract_version: 1` inside ChronoTrace capture events. Changes to required fields or their semantics need a versioned compatibility decision. The events remain readable as ordinary JSONL even when an older reader does not understand the capture-specific types.
 
-Before implementing a recorder, review this proposal and write an ADR for queue overflow, flush/durability semantics, and fail-open behavior. Then implement one opt-in workflow, produce sanitized fixtures, and verify with the current Rust CLI that sequence gaps, unmatched operations, truncation, partial final lines, and close errors are visible. Only after that vertical slice should the project compare buffering and storage formats.
+Before implementing a recorder, review this proposal and [ADR 0003](adr/0003-bounded-capture-queue-and-jsonl-durability.md), then accept or revise the ADR using prototype evidence. Implement one opt-in workflow, produce sanitized fixtures, and verify with the current Rust CLI that drop counts, unmatched operations, truncation, partial final lines, and close errors are visible. Only after that vertical slice should the project compare buffering and storage formats.
