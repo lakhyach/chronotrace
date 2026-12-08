@@ -8,7 +8,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | --- | --- | --- |
 | ChronoTrace focused on agent traces | Implemented, with reduced scope | Rust reader, CLI, SDK writers, canonical JSON/JSONL events, and experimental explicit-boundary capture prototypes in Rust and Python. It does not automatically capture live application execution. |
 | Rust or Go core | Implemented | `core/` is a Rust Cargo crate. |
-| Zero-overhead deterministic recording and replay | Deferred | No recording hooks or application re-execution exist. The benchmark is a smoke baseline, not an overhead claim. |
+| Zero-overhead deterministic recording and replay | Partial foundation; core claim deferred | The experimental Python SDK can substitute explicitly allowlisted boundary responses from a complete local fixture. It does not re-execute arbitrary application behavior, and the benchmark is not an overhead claim. |
 | Network, clock, scheduler, and LLM event capture | Mostly deferred | Rust and Python prototypes record explicitly wrapped operation boundaries only. They do not intercept network, clock, scheduler, or model-provider activity. |
 | Custom compact binary trace serialization | Deferred | v0.1 reads/writes JSON and JSON Lines. |
 | Lock-free ring buffer capture | Deferred | Experimental Rust and Python recorders use bounded queues; no lock-free ring buffer is implemented. |

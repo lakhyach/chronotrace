@@ -47,13 +47,13 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 
 ### 4. Build replay for a declared execution boundary
 
-- **Boundary contract proposed:** [Replay contract](REPLAY_CONTRACT.md) scopes a first Python test-harness slice to explicitly wrapped function/tool calls, allowlisted fixture fields, and substituted responses. It excludes provider requests, arbitrary I/O, scheduler behavior, and process rewind. No replay implementation is claimed yet.
+- **Experimental Python fixture slice implemented:** [Replay contract](REPLAY_CONTRACT.md) documents the current `ReplayRecorder` and `ReplaySession`; [`replay_boundary.py`](../examples/python/replay_boundary.py) records and replays a synthetic local tool through an injected boundary. It records only caller-allowlisted top-level scalar fields, rejects undeclared/nested values, bounds fixture size, validates complete ordered fixtures, checks requests, and has no network fallback. Python regression tests exercise the fixture API, while the repository workflow compiles the runnable example. This is not a stable format and does not replay an application by itself.
 - Replay recorded inputs into a controlled application harness with explicit clock and network substitutes.
 - Define which sources are deterministic, mocked, or unsupported, and how divergence is reported.
 - Treat deterministic re-execution as language/runtime-specific. A generic trace cursor cannot recreate an arbitrary asynchronous microservice.
 - Keep replay fixture payloads opt-in and separate from the existing metadata-only default. Require allowlists and redaction before any serialized or queued payload.
 
-**Exit gate:** the same fixture produces the same declared outputs repeatedly, with divergence tests and clear unsupported-operation behavior.
+**Exit gate remains open:** the current SDK tests cover ordered substitution and fixture failures, but a maintained app harness, injected clock, redaction policy, broader malformed-input coverage, and explicit undeclared-I/O fail-closed test are still required.
 
 ### 5. Add snapshots only through an application contract
 
@@ -78,7 +78,7 @@ Build one useful vertical slice at a time. Keep the current JSONL path readable 
 | Live nondeterministic event capture | Experimental Rust and Python explicit-boundary prototypes; no automatic hooks or payload capture | Validate with representative opt-in workflows |
 | Compact binary traces | Deferred by [ADR 0004](adr/0004-defer-binary-container.md); JSONL remains the current format | Revisit only after representative large-trace workloads show a measured size or speed need |
 | Lock-free ring buffer | Not implemented; the prototype uses a bounded synchronous channel | Only after measuring a bounded queue under real contention |
-| Deterministic application re-execution | Not implemented; `replay` walks recorded events | After a supported runtime harness defines deterministic boundaries |
+| Deterministic application re-execution | Experimental Python `ReplaySession` substitutes allowlisted boundary responses; no application harness or process replay | Complete the declared Python harness gate before expanding scope |
 | Process-state time travel | Not implemented; cursor forks copy event prefixes | Later, through application-owned checkpoints rather than arbitrary process rewind |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |
 | PostgreSQL/Redis production adapters | Not implemented | One adapter at a time after capture semantics and redaction exist |

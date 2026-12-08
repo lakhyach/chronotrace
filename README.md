@@ -46,6 +46,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - An experimental Python `CaptureWriter` for explicit synchronous and asynchronous operation boundaries. Its maintained example wraps a loopback HTTP request and keeps request/response bodies out of the trace.
 - An experimental optional [OpenAI Agents SDK trace processor](plugins/openai-agents-python/README.md) that exports span lifecycle metadata through a bounded writer; prompts, tool payloads, and identifiers are excluded by default.
 - A runnable offline OpenAI Agents SDK example that writes a JSONL trace for the Rust CLI to inspect without an API key.
+- An experimental Python boundary replay fixture API. `ReplayRecorder` and `ReplaySession` substitute allowlisted scalar tool/function responses in a complete local fixture; they do not replay provider calls or whole applications.
 - A maintained synthetic inventory-agent workflow and a five-pair live-provider benchmark comparing capture off/on. Every captured sample was complete with no drops; the [report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md) explains why this is still not production workload evidence.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs.
@@ -59,7 +60,7 @@ cargo run -p chronotrace-core --example capture_workflow -- capture.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 ```
 
-The example makes a real HTTP request to a local fixture server and wraps it explicitly. The request and response bodies stay out of the trace. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. This prototype is not included in the v0.1.0 release and does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
+The example makes a real HTTP request to a local fixture server and wraps it explicitly. The request and response bodies stay out of the trace. Call `close()` to drain and flush the writer; a full queue drops newest events and marks the resulting trace incomplete. The capture prototype does not provide automatic capture or application replay. See the [capture contract](docs/CAPTURE_CONTRACT.md) and [ADR 0003](docs/adr/0003-bounded-capture-queue-and-jsonl-durability.md).
 
 For async operations, use `async_operation()` and await `aclose()` so shutdown does not block the event loop:
 
@@ -77,6 +78,30 @@ async def main():
 asyncio.run(main())
 ```
 
+The experimental replay API is separate from metadata-only capture. It requires caller-owned allowlists and rejects undeclared fields, nested objects, and incomplete fixtures:
+
+```python
+from chronotrace import ReplayRecorder, ReplaySession
+
+allowlist = {
+    "inventory.lookup": {
+        "request": ("sku",),
+        "response": ("available",),
+    }
+}
+
+# In a local test, record only synthetic values selected by the application.
+with ReplayRecorder("inventory.fixture.jsonl", allowlist=allowlist) as fixture:
+    fixture.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+
+# Inject the session instead of the external tool; there is no live fallback.
+replay = ReplaySession.from_path("inventory.fixture.jsonl", allowlist=allowlist)
+result = replay.call("inventory.lookup", {"sku": "CT-42"})
+replay.finish()
+```
+
+This is a boundary substitution fixture, not deterministic re-execution of the model, service, or process. The format is experimental; use synthetic values and never allowlist credentials or private production data. See the [replay contract](docs/REPLAY_CONTRACT.md).
+
 ## SDK examples
 
 ### Python
@@ -89,7 +114,9 @@ python -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -e sdks/python
 python examples/python/main.py
+python examples/python/replay_boundary.py
 cargo run -p chronotrace-core --bin chronotrace -- inspect agent.jsonl
+cargo run -p chronotrace-core --bin chronotrace -- validate replay-fixture.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- validate capture.jsonl
 cargo run -p chronotrace-core --bin chronotrace -- inspect capture.jsonl
 ```
@@ -137,7 +164,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 ## Repository map
 
 - `core/` — Rust data model, bounded reader, cursor, adapter trait, CLI, and tests.
-- `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples.
+- `sdks/python/`, `sdks/typescript/`, `sdks/go/` — language-specific writers and examples; Python also includes an experimental allowlisted replay fixture API.
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol and capture profiles, replay-boundary proposal, ADRs, and requirements audit.

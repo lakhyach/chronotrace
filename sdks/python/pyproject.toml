@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "chronotrace"
 version = "0.1.0"
-description = "AI agent session JSONL writer with experimental explicit-boundary capture"
+description = "AI agent session JSONL writer with experimental boundary capture and replay fixtures"
 requires-python = ">=3.9"
 license = "MIT"
 authors = [{ name = "Lakhyajit Changmai", email = "lakhya.support@gmail.com" }]

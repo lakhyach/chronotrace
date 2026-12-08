@@ -13,6 +13,7 @@ __pycache__/
 /agent.jsonl
 /sdks/typescript/agent.jsonl
 /openai-agent.jsonl
+/replay-fixture.jsonl
 /.playwright-mcp/
 /chronotrace-page.png
 /chronotrace-mobile.png

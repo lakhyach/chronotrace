@@ -74,6 +74,13 @@ from .capture import (  # noqa: E402
     CaptureStats,
     CaptureWriter,
 )
+from .replay import (  # noqa: E402
+    ReplayDivergenceError,
+    ReplayFixtureError,
+    ReplayPrivacyError,
+    ReplayRecorder,
+    ReplaySession,
+)
 
 __all__ = [
     "TraceWriter",
@@ -82,4 +89,9 @@ __all__ = [
     "CaptureStats",
     "CaptureCloseError",
     "CaptureClosedError",
+    "ReplayRecorder",
+    "ReplaySession",
+    "ReplayFixtureError",
+    "ReplayPrivacyError",
+    "ReplayDivergenceError",
 ]

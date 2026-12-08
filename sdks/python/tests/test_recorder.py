@@ -2,6 +2,7 @@ import io
 import asyncio
 import json
 import sys
+import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -10,6 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chronotrace import (  # noqa: E402
     CaptureCloseError,
     CaptureWriter,
+    ReplayDivergenceError,
+    ReplayFixtureError,
+    ReplayPrivacyError,
+    ReplayRecorder,
+    ReplaySession,
     TraceWriter,
     UNIFIED_HEADER,
 )
@@ -215,6 +221,87 @@ class CaptureWriterTests(unittest.TestCase):
                 capture.close()
         stats = capture.close()
         self.assertEqual(stats.unmatched_operations, 0)
+
+
+class ReplayTests(unittest.TestCase):
+    ALLOWLIST = {
+        "inventory.lookup": {
+            "request": ("sku",),
+            "response": ("available",),
+        }
+    }
+
+    def fixture(self) -> bytes:
+        output = io.BytesIO()
+        with ReplayRecorder(output, allowlist=self.ALLOWLIST) as recorder:
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+        return output.getvalue()
+
+    def test_replays_allowlisted_boundary_offline_and_consumes_fixture(self):
+        session = ReplaySession.from_bytes(self.fixture(), allowlist=self.ALLOWLIST)
+        result = session.call("inventory.lookup", {"sku": "CT-42"})
+        session.finish()
+        self.assertEqual(result, {"available": 17})
+        self.assertEqual(session.remaining, 0)
+
+    def test_round_trips_a_local_fixture_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "replay.jsonl"
+            with ReplayRecorder(path, allowlist=self.ALLOWLIST) as recorder:
+                recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": 17})
+            session = ReplaySession.from_path(path, allowlist=self.ALLOWLIST)
+            self.assertEqual(session.call("inventory.lookup", {"sku": "CT-42"}), {"available": 17})
+            session.finish()
+
+    def test_rejects_unallowlisted_and_nested_values_before_serialization(self):
+        output = io.BytesIO()
+        recorder = ReplayRecorder(output, allowlist=self.ALLOWLIST)
+        with self.assertRaises(ReplayPrivacyError):
+            recorder.record(
+                "inventory.lookup",
+                {"sku": "CT-42", "authorization": "private-token"},
+                {"available": 17},
+            )
+        with self.assertRaises(ReplayPrivacyError):
+            recorder.record("inventory.lookup", {"sku": "CT-42"}, {"available": {"secret": 17}})
+        with self.assertRaises(ReplayFixtureError):
+            recorder.record("inventory.lookup", {"sku": "x" * (1024 * 1024 + 1)}, {"available": 17})
+        recorder.close(complete=False)
+        self.assertNotIn(b"private-token", output.getvalue())
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(output.getvalue(), allowlist=self.ALLOWLIST)
+
+    def test_rejects_divergence_without_consuming_the_expected_exchange(self):
+        session = ReplaySession.from_bytes(self.fixture(), allowlist=self.ALLOWLIST)
+        with self.assertRaises(ReplayDivergenceError):
+            session.call("inventory.lookup", {"sku": "CT-99"})
+        self.assertEqual(session.remaining, 1)
+        self.assertEqual(session.call("inventory.lookup", {"sku": "CT-42"}), {"available": 17})
+        session.finish()
+
+    def test_rejects_extra_calls_and_unconsumed_exchanges(self):
+        session = ReplaySession.from_bytes(self.fixture(), allowlist=self.ALLOWLIST)
+        with self.assertRaises(ReplayDivergenceError):
+            session.finish()
+        session.call("inventory.lookup", {"sku": "CT-42"})
+        with self.assertRaises(ReplayDivergenceError):
+            session.call("inventory.lookup", {"sku": "CT-42"})
+
+    def test_rejects_incomplete_malformed_and_unsupported_fixtures(self):
+        fixture = self.fixture()
+        without_close = b"\n".join(fixture.splitlines()[:-1])
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(without_close, allowlist=self.ALLOWLIST)
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(fixture + b"{broken\n", allowlist=self.ALLOWLIST)
+        unsupported = fixture.replace(b'"contract_version":1', b'"contract_version":2', 1)
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(unsupported, allowlist=self.ALLOWLIST)
+        duplicate_key = fixture.replace(
+            b'"sku":"CT-42"', b'"sku":"CT-42","sku":"private-value"', 1
+        )
+        with self.assertRaises(ReplayFixtureError):
+            ReplaySession.from_bytes(duplicate_key, allowlist=self.ALLOWLIST)
 
 
 if __name__ == "__main__":
