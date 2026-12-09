@@ -1,0 +1,40 @@
+{
+  "application": {
+    "commit": "12e32bdbb570d3ff286cfbd13f0eba32b93baf35",
+    "repository": "https://github.com/lakhyach/Cadence",
+    "state_schema_version": 1,
+    "version": "1.0.2"
+  },
+  "checkpoint": {
+    "schema_migration_tested": false,
+    "snapshot_bytes": 102400,
+    "snapshot_persisted_only_in_temporary_application_store": true,
+    "snapshot_stored_outside_trace": true,
+    "store_encryption_or_authentication": false,
+    "trace_contains_snapshot_bytes": false,
+    "trace_prefix_count": 1
+  },
+  "environment": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.15",
+    "sqlite": "3.53.1"
+  },
+  "limits": [
+    "Same-version local SQLite restore only; no schema migration or crash recovery was evaluated.",
+    "The temporary snapshot contains synthetic Cadence database state and is deleted at process exit.",
+    "This is not a protected durable-storage recipe or authorization to checkpoint real patient data."
+  ],
+  "privacy": {
+    "clinical_ai_enabled": false,
+    "hosted_service_or_external_provider_calls": 0,
+    "synthetic_data_only": true,
+    "temporary_database_and_snapshot_removed_at_exit": true
+  },
+  "scope": "same-version Cadence SQLite application-owned backup restored to an isolated local fork using synthetic data",
+  "workflow": {
+    "fork_intakes_after_branch": 2,
+    "fork_isolated": true,
+    "source_intakes_after_fork": 1,
+    "source_intakes_before_checkpoint": 1
+  }
+}

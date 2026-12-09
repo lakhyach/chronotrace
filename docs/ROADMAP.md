@@ -61,10 +61,11 @@ The CI gate now exercises the full local path on Linux, Windows, and macOS: gene
 ### 5. Add snapshots only through an application contract
 
 - **Reference contract prototype implemented:** the Python SDK's [`Checkpointable` contract](CHECKPOINT_CONTRACT.md) asks the application to serialize and restore opaque state. A trace reference records application and schema versions, the event-prefix count, byte size, and SHA-256 digest; checkpoint bytes remain in application-owned storage. The [`checkpoint_fork.py`](../examples/python/checkpoint_fork.py) synthetic example restores a separate counter instance and branches it without altering the original.
+- **Same-version application restore/fork check complete:** [`cadence_checkpoint_restore.py`](../benchmarks/cadence_checkpoint_restore.py) uses Cadence's real local API routes and synthetic-only SQLite data. It stores a database backup outside the trace, restores it through the checkpoint hook into a separate local database, adds a new intake to that branch, and verifies that the source database remains unchanged. The [method and result](../benchmarks/results/cadence-checkpoint-restore-2026-12-09.md) are recorded. This is a temporary local store, not protected durable storage.
 - Keep restore opt-in and run only after application identity/version, schema version, size, and digest checks pass. The application's own restore hook validates its payload and state semantics.
 - Specify durable storage, authenticity/encryption, compatibility migration, and recovery semantics before recommending snapshots for real application data.
 
-**Prototype implemented; support gate remains open:** a synthetic runtime demonstrates integrity-checked restore and independent branching. A supported application still needs durable, protected storage and restore/fork tests across documented application and schema versions.
+**Prototype implemented; support gate remains open:** the synthetic counter and Cadence workflow demonstrate integrity-checked same-version restore and independent branching. Protected durable storage, crash recovery, and restore/fork tests across documented application and schema versions remain unverified.
 
 ### 6. Stabilize interfaces, then choose integrations
 
@@ -82,7 +83,7 @@ The CI gate now exercises the full local path on Linux, Windows, and macOS: gene
 | Compact binary traces | Deferred by [ADR 0004](adr/0004-defer-binary-container.md); JSONL remains the current format | Revisit only after representative large-trace workloads show a measured size or speed need |
 | Lock-free ring buffer | Not implemented; the prototype uses a bounded synchronous channel | Only after measuring a bounded queue under real contention |
 | Deterministic application re-execution | Experimental Python `ReplaySession` substitutes allowlisted boundary responses; no application harness or process replay | Complete the declared Python harness gate before expanding scope |
-| Application-owned checkpoints | Experimental Python reference metadata plus a synthetic counter restore/fork example; checkpoint bytes stay outside traces | Validate durable protected storage and a maintained application's versioned restore contract |
+| Application-owned checkpoints | Experimental Python reference metadata; synthetic counter and same-version Cadence SQLite restore/fork checks; checkpoint bytes stay outside traces | Validate protected durable storage, crash recovery, and a maintained application's versioned restore contract |
 | Process-state time travel | Not implemented; cursor forks copy event prefixes and app-owned checkpoints restore only state the application serializes | No generic process rewind is planned; use runtime-specific application checkpoint hooks |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |
 | PostgreSQL/Redis production adapters | Not implemented | One adapter at a time after capture semantics and redaction exist |

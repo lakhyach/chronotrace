@@ -48,6 +48,7 @@ cargo run -p chronotrace-core --bin chronotrace -- play agent.jsonl
 - A runnable offline OpenAI Agents SDK example that writes a JSONL trace for the Rust CLI to inspect without an API key.
 - An experimental Python boundary replay fixture API. `ReplayRecorder` and `ReplaySession` substitute allowlisted scalar tool/function responses in a complete local fixture; integration tests deny the example's live lookup and standard-library HTTP fallback during replay. This does not sandbox unrelated application I/O or replay provider calls or whole applications.
 - An experimental Python checkpoint-reference API for application-owned state. It stores only an application/version identity, trace-prefix count, snapshot size, and digest in the trace; snapshot bytes remain under the application's storage and restore policy. A synthetic counter example demonstrates an isolated fork; this is not process-state capture or a supported durable snapshot implementation.
+- A same-version Cadence application restore/fork check using synthetic-only data. It backs up a temporary SQLite database outside the trace, restores it into an isolated fork, verifies branch independence through the app's routes, and deletes the temporary snapshot at exit. This does not test protected durable storage or schema migration; see the [method and result](benchmarks/results/cadence-checkpoint-restore-2026-12-09.md).
 - A maintained synthetic inventory-agent workflow and a five-pair live-provider benchmark comparing capture off/on. Every captured sample was complete with no drops; the [report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md) explains why this is still not production workload evidence.
 - A browser-only homepage playground to validate sample JSONL, step through rows, and fork a local prefix. The playground does not send trace contents to a server or invoke the Rust binary.
 - Cross-language examples and CI checks for the Rust workspace and SDKs. Rust CI on Linux, Windows, and macOS also runs the capture example, validates its trace, and inspects it through the CLI.
@@ -129,7 +130,7 @@ with TraceWriter("fork.jsonl", unified=False) as trace:
 # On restore, call restore_checkpoint(app_runtime, reference, snapshot_bytes).
 ```
 
-The trace contains only app/schema versions, prefix count, byte size, and digest; the app owns snapshot storage and validation. This does not capture OS memory or rewind arbitrary process state. The digest is not encryption or authentication. See the [checkpoint contract](docs/CHECKPOINT_CONTRACT.md) and [`checkpoint_fork.py`](examples/python/checkpoint_fork.py).
+The trace contains only app/schema versions, prefix count, byte size, and digest; the app owns snapshot storage and validation. This does not capture OS memory or rewind arbitrary process state. The digest is not encryption or authentication. See the [checkpoint contract](docs/CHECKPOINT_CONTRACT.md), [`checkpoint_fork.py`](examples/python/checkpoint_fork.py), and the [same-version Cadence restore/fork check](benchmarks/results/cadence-checkpoint-restore-2026-12-09.md).
 
 ## SDK examples
 
@@ -200,7 +201,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol and capture profiles, replay and [checkpoint contracts](docs/CHECKPOINT_CONTRACT.md), ADRs, and requirements audit.
-- `benchmarks/` — reader smoke benchmark, capture comparison harness, provider-free and provider-backed OpenAI Agents SDK workflow reports, and a [30-pair Cadence synthetic application-route comparison](benchmarks/results/cadence-local-application-2026-12-09.md). The Cadence check exercises local FastAPI routes and a disabled-provider replay boundary with synthetic-only data; it is not production traffic or a supported adapter. No representative production workload results or general “zero overhead” claims are published.
+- `benchmarks/` — reader smoke benchmark, capture comparison harness, provider-free and provider-backed OpenAI Agents SDK workflow reports, a [30-pair Cadence synthetic application-route comparison](benchmarks/results/cadence-local-application-2026-12-09.md), and a [Cadence same-version restore/fork check](benchmarks/results/cadence-checkpoint-restore-2026-12-09.md). These local Cadence checks use synthetic-only data; they are not production traffic or a supported adapter. No representative production workload results or general “zero overhead” claims are published.
 - `.github/` — CI and contributor templates.
 
 ## Contributing
@@ -228,11 +229,11 @@ python -m unittest discover -s plugins/openai-agents-python/tests -v
 - [x] Reference adapter and scoped UAS v1 header check.
 - [x] Experimental explicit-boundary Rust and Python capture prototypes with bounded buffering and visible loss.
 - [x] CI examples that feed SDK output into the Rust CLI.
-- [x] Experimental Python checkpoint references with integrity checks and a synthetic isolated fork example; snapshot bytes remain outside the trace.
+- [x] Experimental Python checkpoint references with integrity checks, a synthetic counter fork, and a same-version Cadence SQLite restore/fork check; snapshot bytes remain outside the trace.
 - [ ] Requirement-mapped compatibility and conformance reports for a stated scope.
 - [ ] Versioned source import adapters for agent session formats.
 - [ ] Trace diffing and evidence-preserving redaction.
-- [ ] Durable application checkpoint storage, version migration, and an isolated restore/fork matrix for a maintained application.
+- [ ] Protected durable application checkpoint storage, version migration, failure recovery, and a multi-version restore/fork matrix for a maintained application.
 - [ ] Indexed access for large traces.
 - [ ] Workload benchmarks before any performance claims.
 - [x] Run the five-pair live-provider inventory workflow and publish method and raw measurements (synthetic example only).

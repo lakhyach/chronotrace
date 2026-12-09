@@ -78,3 +78,15 @@ python benchmarks/cadence_application.py --cadence-repo C:\path\to\Cadence --ite
 Each sample starts a fresh subprocess and temporary database. The measured interval includes the intake and queue routes plus trace close/flush when capture is enabled; app startup, registration, password hashing, and login are excluded. The [2026-12-09 report](results/cadence-local-application-2026-12-09.md) and [raw result](results/cadence-local-application-2026-12-09.json) record the exact app commit and environment.
 
 This is a local synthetic integration-style application workflow, not production traffic, a clinical evaluation, or a supported ChronoTrace adapter. SQLite and FastAPI's in-process TestClient omit network, Redis, PostgreSQL, object storage, browser, and provider costs. The narrow replay check verifies only the disabled-provider status projection; it does not replay triage, clinical analysis, or application execution. The result is useful privacy and harness evidence but does not close the representative performance or broader replay-policy gates.
+
+## Cadence same-version checkpoint restore/fork check
+
+The opt-in [`cadence_checkpoint_restore.py`](cadence_checkpoint_restore.py) harness creates one synthetic intake through Cadence's local API, takes a SQLite backup into a temporary application-owned store, and writes only a ChronoTrace checkpoint reference to the trace. It verifies SDK integrity checks, restores into a separate database, appends another synthetic intake to the fork, and confirms that the source database remains unchanged. Clinical AI and external provider calls are disabled; all temporary state is removed at exit.
+
+```powershell
+python benchmarks/cadence_checkpoint_restore.py `
+  --cadence-repo C:\path\to\Cadence `
+  --output benchmarks\results\cadence-checkpoint-restore-YYYY-MM-DD.json
+```
+
+Use the Cadence backend environment and install the ChronoTrace Python SDK into that interpreter. The [result report](results/cadence-checkpoint-restore-2026-12-09.md) documents same-version local SQLite behavior and its privacy limits. It does not validate protected durable storage, encryption/authentication, crash recovery, schema migration, PostgreSQL, or production data.
