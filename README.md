@@ -174,7 +174,7 @@ Events are ordered JSON objects with a string `type` and object `data`; optional
 - `plugins/` — reference source adapter.
 - `plugins/openai-agents-python/` — optional, experimental OpenAI Agents SDK trace processor.
 - `docs/` — homepage, protocol and capture profiles, replay-boundary proposal, ADRs, and requirements audit.
-- `benchmarks/` — reader smoke benchmark, capture comparison harness, a provider-free [OpenAI Agents SDK tool-workflow comparison](benchmarks/results/openai-agents-scripted-2026-12-08.md), and a five-pair [live-provider workflow report](benchmarks/results/openai-agents-inventory-live-2026-12-08.md). The live example is synthetic; no representative production workload results or general “zero overhead” claims are published.
+- `benchmarks/` — reader smoke benchmark, capture comparison harness, provider-free and provider-backed OpenAI Agents SDK workflow reports, and a [30-pair Cadence synthetic application-route comparison](benchmarks/results/cadence-local-application-2026-12-09.md). The Cadence check exercises local FastAPI routes and a disabled-provider replay boundary with synthetic-only data; it is not production traffic or a supported adapter. No representative production workload results or general “zero overhead” claims are published.
 - `.github/` — CI and contributor templates.
 
 ## Contributing

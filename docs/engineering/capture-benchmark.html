@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="ChronoTrace's five-sample Python loopback benchmark could not reliably rank capture overhead. See the measured results, method, and limitations.">
+    <meta name="description" content="Review ChronoTrace's local capture measurements and a synthetic Cadence application-route follow-up, including privacy and replay limitations.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html">
     <meta property="og:type" content="article">
     <meta property="og:title" content="A local trace-capture benchmark could not measure overhead reliably">
-    <meta property="og:description" content="Five local samples, three capture modes, and an honest result: the noise was too large to claim a reliable overhead number.">
+    <meta property="og:description" content="Local recorder measurements and a 30-pair synthetic application workflow follow-up, with limits stated plainly.">
     <meta property="og:url" content="https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html">
     <meta property="og:image" content="https://lakhyach.github.io/chronotrace/assets/social-preview.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../styles.css">
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"BlogPosting","headline":"A local trace-capture benchmark could not measure overhead reliably","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"ChronoTrace contributors"},"publisher":{"@type":"Organization","name":"ChronoTrace"},"mainEntityOfPage":"https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html","about":"Benchmarking explicit-boundary AI-agent trace capture"}
+      {"@context":"https://schema.org","@type":"BlogPosting","headline":"A local trace-capture benchmark could not measure overhead reliably","datePublished":"2026-12-08","dateModified":"2026-12-09","author":{"@type":"Organization","name":"ChronoTrace contributors"},"publisher":{"@type":"Organization","name":"ChronoTrace"},"mainEntityOfPage":"https://lakhyach.github.io/chronotrace/engineering/capture-benchmark.html","about":"Benchmarking explicit-boundary AI-agent trace capture"}
     </script>
     <style>
       main{max-width:820px;padding:72px 24px 96px;margin:auto}article{color:#e9efeb}article h1{font-size:clamp(34px,6vw,58px);line-height:1.08;letter-spacing:-.045em;font-weight:520;margin:16px 0}article h2{margin-top:46px;font-size:25px;font-weight:560;letter-spacing:-.025em}article p,article li{color:#b3bdb6;font-size:16px;line-height:1.8}article a{color:#00df70;text-decoration:underline;text-underline-offset:3px}article .eyebrow{font-size:11px}article .byline{font-size:12px;color:#849087}article table{width:100%;border-collapse:collapse;margin:22px 0;font-size:13px}article th,article td{padding:11px 10px;text-align:left;border-bottom:1px solid #303531}article th{color:#eef2ef;font-weight:600}article td{color:#b3bdb6}article code{font-family:var(--mono);font-size:.88em}article pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#050706;border:1px solid #303531;padding:16px;color:#cfe8d6;font-size:12px;line-height:1.7}.article-callout{border-left:2px solid var(--green);padding:8px 18px;background:#00df700a} @media(max-width:560px){main{padding:48px 20px 70px}article p,article li{font-size:14px}article table{font-size:11px}article th,article td{padding:8px 5px}}
@@ -45,6 +45,11 @@
 
         <p>The synchronous writer’s median was faster than the uninstrumented mode. That is a warning about this experiment: socket setup, local server scheduling, and machine noise dominate the result. Across five samples, throughput ranged from 70 to 105 operations per second uninstrumented and 69 to 106 with bounded capture. Those ranges overlap heavily.</p>
 
+        <h2>Follow-up: a synthetic application workflow</h2>
+        <p>On December 9, we ran ChronoTrace's Python boundary writer around Cadence's local FastAPI patient-intake and clinician-queue routes. Thirty capture-off and thirty capture-on samples used fresh synthetic accounts and temporary SQLite databases. The median was 37.065 ms without capture and 38.106 ms with capture, a 1.041 ms observed difference for this setup. Every captured workflow produced six metadata events (1,156 bytes) with no drops; synthetic identifiers and clinical fields were checked out of the trace.</p>
+        <p>This narrows a useful application-path question, but it is still an in-process synthetic test, not production traffic or a general overhead estimate. It excludes network, PostgreSQL, Redis, object storage, concurrent users, and provider costs. See the complete <a href="https://github.com/lakhyach/chronotrace/blob/main/benchmarks/results/cadence-local-application-2026-12-09.md">method and result report</a> with <a href="https://github.com/lakhyach/chronotrace/blob/main/benchmarks/results/cadence-local-application-2026-12-09.json">raw samples</a>.</p>
+        <p>A separate replay-policy check kept Cadence's clinical-AI provider disabled and blocked HTTP calls. It recorded and replayed only the provider-unavailable status projection; it stored no image, patient identifier, finding, or recommendation. This does not replay Cadence's intake workflow, triage, clinical analysis, or application execution. The procedure used synthetic data only.</p>
+
         <h2>Why this is not a production benchmark</h2>
         <ul>
           <li>One local fixture and one machine do not represent an agent application, an async framework, or a remote model API.</li>
@@ -61,7 +66,7 @@ python benchmarks/python_capture.py --iterations 500 --samples 5 --queue-capacit
         <p>The harness rotates the mode order, checks HTTP responses, validates captured event counts and close markers, and writes raw samples to JSON. See the full <a href="https://github.com/lakhyach/chronotrace/blob/main/benchmarks/results/python-http-capture-2026-12-08.md">method and results</a> before comparing runs.</p>
 
         <h2>What we will measure next</h2>
-        <p>The next useful result needs a representative operation in a maintained application, repeated on an idle machine, and enough samples to show uncertainty. It should report throughput, p50/p95/p99 latency, allocations, peak memory, bytes written, and dropped events for small, large, concurrent, and failure-heavy cases. We will tune queue capacity only after that evidence exists. A lock-free ring buffer is a hypothesis to test if measured contention justifies its added complexity.</p>
+        <p>The next useful result needs a representative operation in a maintained application deployment and enough samples to characterize uncertainty, with realistic database, network, concurrency, and retry behavior. It should report throughput, p50/p95/p99 latency, allocations, peak memory, bytes written, and dropped events across small, large, concurrent, and failure-heavy cases. We will tune queue capacity only after that evidence exists. A lock-free ring buffer is a hypothesis to test if measured contention justifies its added complexity.</p>
         <p>ChronoTrace currently records only explicit operation boundaries in experimental Rust and Python prototypes. The reader steps through recorded events and forks a prefix; it does not re-execute application code or restore process state. The <a href="https://github.com/lakhyach/chronotrace/blob/main/docs/ROADMAP.md">runtime roadmap</a> tracks the correctness gates before those larger claims become features.</p>
       </article>
     </main>

@@ -64,3 +64,17 @@ python benchmarks/openai_agents_provider.py --iterations 5 --model YOUR_MODEL_ID
 ```
 
 The command is deliberately excluded from CI. Store the generated artifact only after reviewing it for environment details and sharing permissions. It reports each run's latency, written bytes, lifecycle counts, drop count, model name, and runtime/platform details, but not prompts or model responses. The provider-backed example check has been run; see the [reviewed live report](results/openai-agents-inventory-live-2026-12-08.md). The representative real-workload gate remains open because that example uses synthetic local data.
+
+## Cadence synthetic application workflow
+
+The opt-in [`cadence_application.py`](cadence_application.py) harness runs the real Cadence FastAPI patient-intake and clinician-queue routes from a local checkout. It creates isolated synthetic accounts and SQLite data for each sample, compares capture disabled/enabled, verifies queue visibility and trace completeness, and scans output for synthetic identifiers and clinical fields. A separate replay-policy check calls Cadence's clinical-AI adapter with the provider disabled, blocks the HTTP transport, records only an allowlisted unavailable-status projection, and replays it offline with the same transport block.
+
+Use a local Cadence checkout with its dependencies installed and the ChronoTrace Python SDK available to that interpreter:
+
+```powershell
+python benchmarks/cadence_application.py --cadence-repo C:\path\to\Cadence --iterations 30 --output benchmarks/results/cadence-local-application-YYYY-MM-DD.json
+```
+
+Each sample starts a fresh subprocess and temporary database. The measured interval includes the intake and queue routes plus trace close/flush when capture is enabled; app startup, registration, password hashing, and login are excluded. The [2026-12-09 report](results/cadence-local-application-2026-12-09.md) and [raw result](results/cadence-local-application-2026-12-09.json) record the exact app commit and environment.
+
+This is a local synthetic integration-style application workflow, not production traffic, a clinical evaluation, or a supported ChronoTrace adapter. SQLite and FastAPI's in-process TestClient omit network, Redis, PostgreSQL, object storage, browser, and provider costs. The narrow replay check verifies only the disabled-provider status projection; it does not replay triage, clinical analysis, or application execution. The result is useful privacy and harness evidence but does not close the representative performance or broader replay-policy gates.

@@ -1,0 +1,913 @@
+{
+  "application": {
+    "commit": "12e32bdbb570d3ff286cfbd13f0eba32b93baf35",
+    "privacy_policy": "Cadence docs/PRIVACY.md requires fictional data and the local test config disables clinical AI",
+    "repository": "https://github.com/lakhyach/Cadence"
+  },
+  "benchmark": "cadence_synthetic_patient_intake_and_clinician_queue",
+  "environment": {
+    "cpu": "Intel(R) Core(TM) 5 210H",
+    "iterations_per_mode": 30,
+    "platform": "Windows NT 10.0 build 26300 (Windows 11 Home Single Language)",
+    "python": "3.11.15",
+    "setup_excluded_from_timing": true,
+    "sqlite": "3.53.1",
+    "trace_flush_included_in_capture_timing": true,
+    "workflow_operations": [
+      "cadence.intake.create",
+      "cadence.clinician.queue.read"
+    ]
+  },
+  "limitations": [
+    "This is a local synthetic portfolio-app code path, not representative production traffic or a clinical performance claim.",
+    "SQLite and in-process TestClient exclude PostgreSQL, network, browser, Redis, object storage, and clinical-provider costs.",
+    "The replay fixture substitutes only the disabled-provider status projection. It does not replay clinical analysis, triage decisions, or application execution.",
+    "Do not use real patient, customer, or production data with this benchmark."
+  ],
+  "replay_policy": {
+    "boundary": "cadence.clinical_ai.unavailable",
+    "external_calls": 0,
+    "fields_recorded": {
+      "request": [
+        "provider_configured"
+      ],
+      "response": [
+        "available",
+        "provider"
+      ]
+    },
+    "fixture_bytes": 409,
+    "fixture_complete": true,
+    "image_and_findings_recorded": false,
+    "provider_enabled": false,
+    "scope_warning": "replays only Cadence's disabled-provider status projection; it does not replay clinical analysis or application execution"
+  },
+  "samples": {
+    "capture_off": [
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.805,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.091,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.772,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.596,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.014,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 41.471,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 38.438,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.734,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.362,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 40.245,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 44.965,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 38.663,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 35.606,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 34.958,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 38.264,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.124,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.006,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 41.617,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 32.564,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 32.449,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 31.879,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 43.783,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 35.78,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 41.363,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 35.228,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.553,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 33.233,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 33.959,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.564,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      },
+      {
+        "capture": false,
+        "dropped_events": 0,
+        "events_written": 0,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.029,
+        "queue_nonempty": true,
+        "trace_bytes": 0,
+        "trace_complete": false,
+        "trace_events": 0
+      }
+    ],
+    "capture_on": [
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.45,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 40.365,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 40.463,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 42.642,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.278,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.977,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 41.668,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.055,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.405,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 36.295,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 38.739,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 47.39,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 46.004,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 43.592,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 38.236,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 46.517,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 61.011,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 44.383,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.41,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.1,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 35.853,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 34.489,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.311,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 35.011,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 34.04,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 33.272,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.664,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 37.928,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 40.721,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      },
+      {
+        "capture": true,
+        "dropped_events": 0,
+        "events_written": 6,
+        "http_statuses": [
+          201,
+          200
+        ],
+        "latency_ms": 39.916,
+        "queue_nonempty": true,
+        "trace_bytes": 1156,
+        "trace_complete": true,
+        "trace_events": 6
+      }
+    ]
+  },
+  "scope": "real Cadence backend routes in an in-process FastAPI TestClient with isolated SQLite and generated synthetic accounts; no hosted API, external provider, patient/customer record, or model call",
+  "summary": {
+    "capture_off_ms": {
+      "median": 37.065,
+      "p95_nearest_rank": 43.783
+    },
+    "capture_on_ms": {
+      "median": 38.106,
+      "p95_nearest_rank": 47.39
+    },
+    "capture_trace_bytes": [
+      1156
+    ],
+    "capture_trace_events": [
+      6
+    ],
+    "dropped_events": [
+      0
+    ],
+    "median_delta_ms": 1.041,
+    "median_delta_percent": 2.81
+  }
+}

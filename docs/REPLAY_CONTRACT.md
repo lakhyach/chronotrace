@@ -50,6 +50,12 @@ Replay payload capture is a separate, explicit API. The existing metadata-only `
 
 The contract does not make arbitrary production traces safe to share. It does not define encryption-at-rest or key management; sensitive fixtures must not be committed as repository examples.
 
+## Application policy check: Cadence
+
+ChronoTrace's opt-in [Cadence harness](../benchmarks/cadence_application.py) validates one deliberately narrow dependency status against Cadence's documented synthetic-only local test posture. Separate from the timed intake/queue route workflow, it disables the clinical-AI provider and patches the HTTP transport to fail if called. The fixture allowlist stores only `provider_configured: false` on the request and the `{available, provider}` status projection on the response. Offline `ReplaySession` consumption must return the identical projection. The check also rejects image bytes and clinical-result field names in the fixture.
+
+This checks the documented *unavailable* behavior when clinical AI is disabled; it says nothing about a configured provider, clinical output correctness, triage, patient workflows in production, or whole-app replay. The application routes benchmark creates synthetic users and symptom strings in a per-run temporary SQLite database, and its capture trace contains only two fixed operation names and boundary lifecycle metadata. Raw benchmark reports contain environment and timing data, not application response bodies or account identifiers. Keep this harness synthetic; no real health, customer, or production data was used or is permitted by the procedure.
+
 ## Exit gate for implementation
 
 Before calling the first replay slice complete, the implementation must provide:
