@@ -74,6 +74,14 @@ from .capture import (  # noqa: E402
     CaptureStats,
     CaptureWriter,
 )
+from .checkpoint import (  # noqa: E402
+    CheckpointCompatibilityError,
+    CheckpointError,
+    CheckpointReference,
+    Checkpointable,
+    create_checkpoint_reference,
+    restore_checkpoint,
+)
 from .replay import (  # noqa: E402
     ReplayDivergenceError,
     ReplayFixtureError,
@@ -90,6 +98,12 @@ __all__ = [
     "CaptureStats",
     "CaptureCloseError",
     "CaptureClosedError",
+    "CheckpointError",
+    "CheckpointCompatibilityError",
+    "CheckpointReference",
+    "Checkpointable",
+    "create_checkpoint_reference",
+    "restore_checkpoint",
     "ReplayRecorder",
     "ReplayRedactor",
     "ReplaySession",

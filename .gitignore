@@ -14,6 +14,7 @@ __pycache__/
 /sdks/typescript/agent.jsonl
 /openai-agent.jsonl
 /replay-fixture.jsonl
+/checkpoint-demo*.jsonl
 /.playwright-mcp/
 /chronotrace-page.png
 /chronotrace-mobile.png

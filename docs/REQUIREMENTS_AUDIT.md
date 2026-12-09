@@ -13,7 +13,7 @@ This audit compares the original ChronoTrace request with the public v0.1.0 sour
 | Custom compact binary trace serialization | Deferred | v0.1 reads/writes JSON and JSON Lines. |
 | Lock-free ring buffer capture | Deferred | Experimental Rust and Python recorders use bounded queues; no lock-free ring buffer is implemented. |
 | Deterministic state-machine replay | Partial foundation | The CLI walks recorded events in source order. A read cursor can step and fork its consumed prefix; this does not reproduce an application state machine. |
-| Time-travel stepping and local forks | Partial foundation | Cursor navigation and prefix forks are implemented; no process snapshots or execution-state forks are made. |
+| Time-travel stepping and local forks | Experimental partial foundation | Cursor navigation and event-prefix forks are implemented. The Python SDK now supports integrity-checked references to application-owned checkpoint bytes, and a synthetic example restores an independent app instance. It does not capture process state or provide general execution-state forks. |
 | Functional CLI and terminal inspector | Implemented, small surface | Demo, validate, inspect, ordered playback, and line-oriented next/previous/fork navigation are in `core/src/bin/chronotrace.rs`. |
 | Python and TypeScript bindings over FFI/gRPC | Deferred | Python, TypeScript, and Go are independent JSONL writers. They do not call the Rust core over FFI or gRPC. |
 | Strict plugin boundary | Implemented for Rust adapters | `TraceAdapter` is a compile-time Rust trait; `plugins/role-jsonl` is the reference adapter. The OpenAI Agents SDK uses its own Python callback interface. Dynamic loading and a shared cross-language plugin ABI are deferred. |

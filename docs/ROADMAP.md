@@ -60,11 +60,11 @@ The CI gate now exercises the full local path on Linux, Windows, and macOS: gene
 
 ### 5. Add snapshots only through an application contract
 
-- Let an instrumented runtime expose serializable checkpoints and restoration hooks.
-- Fork those checkpoints alongside the event prefix; do not imply that ChronoTrace can rewind arbitrary operating-system process state.
-- Specify snapshot size, compatibility, secret handling, and recovery semantics.
+- **Reference contract prototype implemented:** the Python SDK's [`Checkpointable` contract](CHECKPOINT_CONTRACT.md) asks the application to serialize and restore opaque state. A trace reference records application and schema versions, the event-prefix count, byte size, and SHA-256 digest; checkpoint bytes remain in application-owned storage. The [`checkpoint_fork.py`](../examples/python/checkpoint_fork.py) synthetic example restores a separate counter instance and branches it without altering the original.
+- Keep restore opt-in and run only after application identity/version, schema version, size, and digest checks pass. The application's own restore hook validates its payload and state semantics.
+- Specify durable storage, authenticity/encryption, compatibility migration, and recovery semantics before recommending snapshots for real application data.
 
-**Exit gate:** a supported application can restore and fork a checkpoint in an isolated test harness across documented versions.
+**Prototype implemented; support gate remains open:** a synthetic runtime demonstrates integrity-checked restore and independent branching. A supported application still needs durable, protected storage and restore/fork tests across documented application and schema versions.
 
 ### 6. Stabilize interfaces, then choose integrations
 
@@ -82,7 +82,8 @@ The CI gate now exercises the full local path on Linux, Windows, and macOS: gene
 | Compact binary traces | Deferred by [ADR 0004](adr/0004-defer-binary-container.md); JSONL remains the current format | Revisit only after representative large-trace workloads show a measured size or speed need |
 | Lock-free ring buffer | Not implemented; the prototype uses a bounded synchronous channel | Only after measuring a bounded queue under real contention |
 | Deterministic application re-execution | Experimental Python `ReplaySession` substitutes allowlisted boundary responses; no application harness or process replay | Complete the declared Python harness gate before expanding scope |
-| Process-state time travel | Not implemented; cursor forks copy event prefixes | Later, through application-owned checkpoints rather than arbitrary process rewind |
+| Application-owned checkpoints | Experimental Python reference metadata plus a synthetic counter restore/fork example; checkpoint bytes stay outside traces | Validate durable protected storage and a maintained application's versioned restore contract |
+| Process-state time travel | Not implemented; cursor forks copy event prefixes and app-owned checkpoints restore only state the application serializes | No generic process rewind is planned; use runtime-specific application checkpoint hooks |
 | FFI/gRPC SDK bindings | Not implemented; SDKs write JSONL independently | After interface stability and a concrete embedding/daemon use case |
 | PostgreSQL/Redis production adapters | Not implemented | One adapter at a time after capture semantics and redaction exist |
 | OpenAI Agents SDK processor | Experimental optional Python plugin; bounded asynchronous writer, payloads omitted, IDs omitted by default; supports `openai-agents` 0.26.2; scripted and five-pair live synthetic-tool workflows measured | Validate in a representative, privacy-reviewed user application before performance tuning or broad claims |
