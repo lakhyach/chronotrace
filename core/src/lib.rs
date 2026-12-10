@@ -352,6 +352,33 @@ mod tests {
     }
 
     #[test]
+    fn parses_empty_traces_without_a_format_header() {
+        for input in ["", " \t\r\n\n", "[]"] {
+            let trace = Trace::parse(input.as_bytes()).unwrap();
+            assert!(trace.events().is_empty(), "input: {input:?}");
+            assert_eq!(trace.format_version(), None);
+        }
+    }
+
+    #[test]
+    fn parses_jsonl_with_blank_lines_and_an_unterminated_last_record() {
+        let first = serde_json::json!({"type": "user.message", "data": {"content": "first"}});
+        let last = serde_json::json!({"type": "assistant.message", "data": {"content": "last"}});
+        let input = format!("\n{first}\n \t\n{last}");
+        let trace = Trace::parse(input.as_bytes()).unwrap();
+        assert_eq!(trace.events(), &[first, last]);
+    }
+
+    #[test]
+    fn rejects_a_malformed_final_record_after_a_blank_line() {
+        let input = b"{\"type\":\"user.message\",\"data\":{}}\n\n{";
+        assert!(matches!(
+            Trace::parse(input),
+            Err(TraceError::Invalid { line: 3, .. })
+        ));
+    }
+
+    #[test]
     fn writes_jsonl_round_trip() {
         let trace = Trace::parse(format!("{}\n", unified_header()).as_bytes()).unwrap();
         let mut bytes = Vec::new();
